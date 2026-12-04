@@ -6,6 +6,9 @@ import com.sertumrosarum.data.lumen.LumenRepository
 import com.sertumrosarum.domain.prayer.FixedPrayer
 import com.sertumrosarum.domain.prayer.MysterySet
 import com.sertumrosarum.feature.prayer.PrayerSessionViewModel
+import com.sertumrosarum.feature.prayer.PrayerUiState
+import com.sertumrosarum.feature.prayer.restorePrayer
+import com.sertumrosarum.feature.prayer.snapshot
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -180,6 +183,18 @@ class LumenAgentTest {
         assertEquals(4, state0.sequence.count { it.reading?.title?.startsWith("Invocação personalizada") == true })
         assertEquals(1, state0.sequence.count { it.reading?.title == "Oração final personalizada" })
         assertEquals(FixedPrayer.SIGN_OF_CROSS, state0.sequence.last().prayer)
+
+        repeat(20) { vm.next() }
+        val savedState = vm.state.value.snapshot()
+        val restored = restorePrayer(
+            savedState,
+            PrayerUiState(today = vm.state.value.today, selectedSet = MysterySet.SORROWFUL),
+        )
+        assertNotNull(restored)
+        assertEquals(supplement, restored!!.customSupplement)
+        assertEquals(vm.state.value.stepIndex, restored.stepIndex)
+        assertEquals(vm.state.value.sequence.size, restored.sequence.size)
+        assertNull(restorePrayer(savedState.replace("formatVersion=2", "formatVersion=1"), restored))
 
         state0.sequence.forEachIndexed { idx, step ->
             if (step.prayer != null) {

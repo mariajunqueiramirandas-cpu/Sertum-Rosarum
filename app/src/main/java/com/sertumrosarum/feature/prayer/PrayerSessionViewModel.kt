@@ -44,7 +44,7 @@ enum class SanctuaryTab(val label: String, val caption: String) {
 }
 enum class PrayerPulse { SOFT, TRANSITION, COMPLETION }
 
-private fun weaveCustomPrayers(base: List<PrayerStep>, supplement: CustomRosarySupplement?): List<PrayerStep> {
+internal fun weaveCustomPrayers(base: List<PrayerStep>, supplement: CustomRosarySupplement?): List<PrayerStep> {
     if (supplement == null) return base
     return buildList {
         base.forEachIndexed { index, step ->
