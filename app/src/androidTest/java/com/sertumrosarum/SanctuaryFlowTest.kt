@@ -60,10 +60,12 @@ class SanctuaryFlowTest {
         compose.onNodeWithTag("prayer-title").assertTextEquals("Sinal da Cruz")
         compose.onNodeWithTag("next-prayer").performClick()
         compose.onNodeWithTag("prayer-text").assertTextEquals(FixedPrayer.OFFERING.textFor(PrayerMode.SOLO))
-        repeat(77) { compose.onNodeWithTag("next-prayer").performClick() }
+        repeat(84) { compose.onNodeWithTag("next-prayer").performClick() }
         compose.onNodeWithTag("prayer-text").assertTextEquals(FixedPrayer.THANKSGIVING.textFor(PrayerMode.SOLO))
         compose.onNodeWithTag("next-prayer").performClick()
         compose.onNodeWithTag("prayer-title").assertTextEquals("Salve Rainha")
+        repeat(25) { compose.onNodeWithTag("next-prayer").performClick() }
+        compose.onNodeWithTag("prayer-title").assertTextEquals("Sinal da Cruz")
         compose.onNodeWithTag("next-prayer").performClick()
         compose.onNodeWithTag("crown-delivered").assertIsDisplayed()
         screenshot("crown-delivered")
@@ -103,7 +105,7 @@ class SanctuaryFlowTest {
         screenshot("prayer-scroll-start")
         compose.onNodeWithTag("prayer-scroll-cue").performClick()
         compose.waitUntil { scroll.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value() > 0f }
-        compose.onNodeWithTag("bead-counter").assertTextEquals("Passo 3 de 80")
+        compose.onNodeWithTag("bead-counter").assertTextEquals("Passo 3 de 112")
         screenshot("prayer-scroll-middle")
         scroll.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100_000f) }
         compose.waitUntil {
