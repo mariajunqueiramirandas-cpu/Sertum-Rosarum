@@ -28,11 +28,11 @@ class MysteryStudyAndDevotionsTest {
         MysterySet.entries.forEach { set ->
             (0..4).forEach { focus ->
                 val steps = PrayerScript.SINGLE_DECADE.build(set, focus)
-                assertEquals(17, steps.size)
+                assertEquals(20, steps.size)
                 assertEquals(1, steps.count { it.isAnnouncement })
                 assertEquals(set.mysteries[focus], steps.first { it.isAnnouncement }.mystery)
                 assertEquals(10, steps.count { it.prayer == FixedPrayer.HAIL_MARY })
-                assertEquals(FixedPrayer.HAIL_HOLY_QUEEN, steps.last().prayer)
+                assertEquals(FixedPrayer.SIGN_OF_CROSS, steps.last().prayer)
             }
         }
     }
@@ -40,7 +40,7 @@ class MysteryStudyAndDevotionsTest {
     @Test fun `full rosary traverses all twenty mysteries across all four sets`() {
         val steps = PrayerScript.FULL_ROSARY.build(MysterySet.JOYFUL)
         assertEquals(20, steps.count { it.isAnnouncement })
-        assertEquals(203, steps.count { it.prayer == FixedPrayer.HAIL_MARY })
+        assertEquals(204, steps.count { it.prayer == FixedPrayer.HAIL_MARY })
         assertEquals(MysterySet.entries, steps.filter { it.isAnnouncement }.map { it.mysterySet }.distinct())
         assertEquals(steps, PrayerScript.FULL_ROSARY.build(MysterySet.SORROWFUL))
     }

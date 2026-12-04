@@ -2,7 +2,95 @@ package com.sertumrosarum.domain.prayer
 
 /** Bundled devotional texts. Variants in popular use are identified in the content notes. */
 object DevotionalPrayer {
-    val MARY_MOTHER_OF_GRACE = PrayerReading("Maria, Mãe da Graça", "Maria, Mãe da Graça, Mãe de misericórdia, defendei-nos do inimigo e recebei-nos na hora da morte. Amém.")
+    val MARY_MOTHER_OF_GRACE = PrayerReading(
+        "Maria, Mãe da Graça",
+        "Maria, Mãe da Graça, Mãe de misericórdia.",
+        response = "Na vida e na morte, ampara-nos, ó grande Senhora.",
+    )
+    val MARY_CONCEIVED_WITHOUT_SIN = PrayerReading(
+        "Ó Maria concebida sem pecado",
+        "Ó Maria concebida sem pecado, rogai por nós que recorremos a Vós.",
+    )
+    val MY_GOD_I_BELIEVE = PrayerReading(
+        "Meu Deus, eu creio",
+        "Meu Deus, eu creio, adoro, espero e amo-Vos. Peço-Vos perdão para os que não creem, não adoram, não esperam, não Vos amam. Amém.",
+    )
+    val HOLY_TRINITY_OFFERING = PrayerReading(
+        "Santíssima Trindade",
+        "Santíssima Trindade, Pai, Filho e Espírito Santo, eu Vos adoro profundamente e Vos ofereço o preciosíssimo Corpo, Sangue, Alma e Divindade de Jesus Cristo, presente em todos os sacrários da terra, em reparação dos ultrajes, sacrilégios e indiferenças com que Ele mesmo é ofendido. E pelos méritos infinitos do Seu Santíssimo Coração e do Imaculado Coração de Maria, peço-Vos a conversão dos pobres pecadores. Amém.",
+    )
+    val JESUS_MARY_JOSEPH = PrayerReading(
+        "Jesus, Maria e José",
+        "Jesus, Maria e José, a nossa família vossa é.",
+        soloText = "Jesus, Maria e José, a minha família vossa é.",
+    )
+    val OUR_LADY_OF_THE_ROSARY = PrayerReading("Nossa Senhora do Rosário", "Nossa Senhora do Rosário, rogai por nós.")
+    val SAINT_JOSEPH_INTERCESSION = PrayerReading("São José", "São José, rogai por nós.")
+
+    /** Jaculatórias populares acrescentadas no Tradicional Completo, depois do Ó meu Jesus. */
+    val completeDecadeJaculatories = listOf(
+        MARY_CONCEIVED_WITHOUT_SIN,
+        MY_GOD_I_BELIEVE,
+        HOLY_TRINITY_OFFERING,
+        JESUS_MARY_JOSEPH,
+        OUR_LADY_OF_THE_ROSARY,
+        SAINT_JOSEPH_INTERCESSION,
+    )
+
+    val ROSARY_CLOSING_PRAYER = PrayerReading(
+        "Oração final do Rosário",
+        "Rogai por nós, Rainha do Santíssimo Rosário.\nPara que sejamos dignos das promessas de Cristo.\n\nOremos. Ó Deus, cujo Filho Unigênito, por sua vida, morte e ressurreição, nos alcançou o prêmio da salvação eterna: concedei-nos, Vos pedimos, que, meditando estes mistérios no Santíssimo Rosário da bem-aventurada Virgem Maria, imitemos o que contêm e alcancemos o que prometem. Pelo mesmo Cristo, nosso Senhor. Amém.",
+    )
+    val HOLY_FATHER_INTENTIONS = PrayerReading(
+        "Pelas intenções do Santo Padre",
+        "Rezemos agora um Pai-Nosso, uma Ave-Maria e um Glória ao Pai pelas intenções do Santo Padre, por toda a Santa Igreja e para alcançarmos as indulgências desta santa devoção.",
+        soloText = "Rezo agora um Pai-Nosso, uma Ave-Maria e um Glória ao Pai pelas intenções do Santo Padre, por toda a Santa Igreja e para alcançar as indulgências desta santa devoção.",
+    )
+    val POPE_VERSICLE = PrayerReading(
+        "Oração pelo Santo Padre",
+        "Oremos pelo nosso Santo Padre, o Papa.",
+        response = "O Senhor o guarde e lhe conceda longa vida, torne-o feliz na terra e não o deixe cair sob a ira dos seus inimigos.",
+    )
+    val PETER_VERSICLE = PrayerReading(
+        "Tu és Pedro",
+        "Tu és Pedro.",
+        response = "E sobre esta pedra edificarei a minha Igreja.",
+    )
+    val POPE_COLLECT = PrayerReading(
+        "Oremos pelo Papa",
+        "Oremos. Deus, pastor e guia de todos os fiéis, olhai propício para o vosso servo, o Papa, que constituístes pastor de vossa Igreja. Concedei-lhe, Vos suplicamos, a graça de edificar seus súditos com suas palavras e exemplos, a fim de que, com o rebanho que lhe foi confiado, alcance a vida eterna. Por Cristo, Senhor nosso. Amém.",
+    )
+    val CHURCH_POPE_AND_COUNTRY = PrayerReading(
+        "Pela Igreja, pelo Santo Padre e pela Pátria",
+        "Deus e Senhor nosso, protegei a vossa Igreja. Dai-lhe santos pastores e dignos ministros. Derramai as vossas bênçãos sobre o nosso Santo Padre, o Papa; sobre o nosso bispo; sobre o nosso pároco e sobre todo o clero; sobre o chefe da Nação e do Estado e sobre todas as pessoas constituídas em dignidade, para que governem com justiça. Dai ao povo brasileiro paz constante e prosperidade completa. Favorecei, com os efeitos contínuos da vossa bondade, o Brasil, este bispado, a paróquia em que habitamos, a cada um de nós em particular e a todas as pessoas por quem somos obrigados a orar ou que se recomendaram às nossas orações. Tende misericórdia das almas dos fiéis que padecem no purgatório. Dai-lhes, Senhor, o descanso e a luz eterna. Amém.",
+    )
+
+    private fun petition(title: String, call: String) =
+        PrayerReading("Pedidos finais · $title", call, response = "ouvi-nos, Senhor.")
+
+    val finalPetitions = listOf(
+        petition("Pela Igreja", "Pela santa Igreja, pelo Santo Padre, pelos bispos, sacerdotes, diáconos, consagrados e missionários,"),
+        petition("Pela paz e pelo Brasil", "Pela paz no mundo, pelo Brasil, pelos governantes e por todos os que sofrem com a violência e a guerra,"),
+        petition("Pelas famílias e vocações", "Pelas famílias, pelos jovens, pelas vocações e por todos os que trabalham pela vida e pela dignidade humana,"),
+        petition("Pelos que sofrem", "Pelos enfermos, agonizantes, prisioneiros, migrantes, desempregados e por todos os corações aflitos,"),
+        petition("Pelas intenções confiadas", "Por todas as intenções confiadas a esta oração, por quem pediu oração e por aqueles a quem prometemos rezar,"),
+        petition("Pelos fiéis defuntos", "Pelos fiéis defuntos, pelas almas do purgatório e por todos os que morreram sem ninguém que rezasse por eles,"),
+    )
+
+    private fun invocation(title: String, call: String, response: String) =
+        PrayerReading("Invocações finais · $title", call, response = response)
+
+    val finalInvocations = listOf(
+        invocation("Sagrado Coração", "Sagrado Coração de Jesus,", "tende piedade de nós."),
+        invocation("Imaculado Coração", "Imaculado Coração de Maria,", "rogai por nós."),
+        invocation("Nossa Senhora do Rosário", "Nossa Senhora do Rosário,", "rogai por nós."),
+        invocation("Nossa Senhora Aparecida", "Nossa Senhora Aparecida,", "rogai por nós."),
+        invocation("São José", "São José,", "rogai por nós."),
+        invocation("São Miguel Arcanjo", "São Miguel Arcanjo,", "rogai por nós."),
+        invocation("Santos Anjos", "Santos Anjos de Deus,", "rogai por nós."),
+        invocation("Todos os santos", "Todos os santos e santas de Deus,", "rogai por nós."),
+        invocation("Almas santas", "Almas santas e benditas do purgatório,", "rogai por nós."),
+    )
     val ETERNAL_FATHER = PrayerReading("Eterno Pai", "Eterno Pai, eu Vos ofereço o Corpo e o Sangue, a Alma e a Divindade de Vosso diletíssimo Filho, Nosso Senhor Jesus Cristo, em expiação dos nossos pecados e dos do mundo inteiro.")
     val SORROWFUL_PASSION = PrayerReading("Pela Sua dolorosa Paixão", "Pela Sua dolorosa Paixão, tende misericórdia de nós e do mundo inteiro.")
     val HOLY_GOD = PrayerReading("Deus Santo", "Deus Santo, Deus Forte, Deus Imortal, tende piedade de nós e do mundo inteiro.")

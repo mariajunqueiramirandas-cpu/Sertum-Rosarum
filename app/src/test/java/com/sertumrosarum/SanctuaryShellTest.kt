@@ -194,7 +194,7 @@ class SanctuaryShellTest {
         tap("guide-start")
         tap("decade-4")
         tap("bead-9")
-        repeat(6) { tap("next-prayer") }
+        repeat(12) { tap("next-prayer") }
         compose.onNodeWithTag("prayer-title").assertTextEquals("Ladainha de Nossa Senhora")
         compose.onNodeWithTag("litany-call", useUnmergedTree = true).assertTextEquals("Senhor, tende piedade de nós.")
         compose.onNodeWithTag("litany-response", useUnmergedTree = true).assertTextEquals("Senhor, tende piedade de nós.")
@@ -205,6 +205,10 @@ class SanctuaryShellTest {
         repeat(67) { tap("next-prayer") }
         compose.onNodeWithTag("prayer-title").assertTextEquals("Oremos")
         compose.onNodeWithTag("crown-delivered").assertDoesNotExist()
+        tap("next-prayer")
+        compose.onNodeWithTag("prayer-title").assertTextEquals("Oração final do Rosário")
+        repeat(24) { tap("next-prayer") }
+        compose.onNodeWithTag("prayer-title").assertTextEquals("Sinal da Cruz")
         tap("next-prayer")
         compose.onNodeWithTag("crown-delivered").assertIsDisplayed()
     }

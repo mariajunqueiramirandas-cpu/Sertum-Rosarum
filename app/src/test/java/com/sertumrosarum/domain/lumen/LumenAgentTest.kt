@@ -5,7 +5,11 @@ import com.sertumrosarum.data.lumen.LumenApiClient
 import com.sertumrosarum.data.lumen.LumenRepository
 import com.sertumrosarum.domain.prayer.FixedPrayer
 import com.sertumrosarum.domain.prayer.MysterySet
+import com.sertumrosarum.feature.guides.PrayerGuide
 import com.sertumrosarum.feature.prayer.PrayerSessionViewModel
+import com.sertumrosarum.feature.prayer.PrayerUiState
+import com.sertumrosarum.feature.prayer.restorePrayer
+import com.sertumrosarum.feature.prayer.snapshot
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -28,6 +32,15 @@ class LumenAgentTest {
         assertEquals(CatechistPersona.CLARA, CatechistPersona.byId("clara"))
         assertEquals(CatechistPersona.BENTO, CatechistPersona.byId("bento"))
         assertEquals(CatechistPersona.MATEUS, CatechistPersona.byId("unknown"))
+    }
+
+    @Test
+    fun prayerResearchClassifiesWordsWithoutReadingThemInsideOtherWords() {
+        assertEquals("pelos falecidos e enlutados", LumenRepository.researchTopic("Peço compaixão no meu luto"))
+        assertEquals("pela família", LumenRepository.researchTopic("Rezo pelo meu pai"))
+        assertEquals("pela família", LumenRepository.researchTopic("Pelos meus filhos"))
+        assertEquals("para doentes e saúde", LumenRepository.researchTopic("Tenho cirurgia e medo da morte"))
+        assertEquals("pelos falecidos e enlutados", LumenRepository.researchTopic("Consolo após a morte do meu amigo na cirurgia"))
     }
 
     @Test
@@ -132,9 +145,12 @@ class LumenAgentTest {
                   "mysteryNumber": 1,
                   "adaptedReflection": "No Horto das Oliveiras, Cristo acolhe toda angústia.",
                   "spiritualFruitApplication": "Confiar a cirurgia ao Pai.",
-                  "beadMeditations": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+                  "beadMeditations": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+                  "additionalPrayers": ["Senhor, acolhei esta dezena pela cirurgia."]
                 }
-              ]
+              ],
+              "finalInvocations": ["Nossa Senhora da Saúde, rogai por nós."],
+              "closingPrayer": "Senhor, recebei este terço e concedei serenidade. Amém."
             }
             ```
         """.trimIndent()
@@ -150,6 +166,9 @@ class LumenAgentTest {
         assertTrue(sup.suggestEyesClosed)
         assertEquals("No Horto das Oliveiras, Cristo acolhe toda angústia.", sup.decadeFor(0)?.adaptedReflection)
         assertEquals("3", sup.beadMeditationFor(0, 2))
+        assertEquals(listOf("Senhor, acolhei esta dezena pela cirurgia."), sup.decadeFor(0)?.additionalPrayers)
+        assertEquals(listOf("Nossa Senhora da Saúde, rogai por nós."), sup.finalInvocations)
+        assertEquals("Senhor, recebei este terço e concedei serenidade. Amém.", sup.closingPrayer)
         assertFalse(sup.isOfflineFallback)
     }
 
@@ -169,6 +188,35 @@ class LumenAgentTest {
         val state0 = vm.state.value
         assertEquals(supplement, state0.customSupplement)
         assertTrue(state0.meditated)
+        assertEquals(122, state0.sequence.size)
+        assertEquals(5, state0.sequence.count { it.reading?.title?.startsWith("Jaculatória personalizada") == true })
+        assertEquals(4, state0.sequence.count { it.reading?.title?.startsWith("Invocação personalizada") == true })
+        assertEquals(1, state0.sequence.count { it.reading?.title == "Oração final personalizada" })
+        assertEquals(FixedPrayer.SIGN_OF_CROSS, state0.sequence.last().prayer)
+
+        repeat(20) { vm.next() }
+        val savedState = vm.state.value.snapshot()
+        val restored = restorePrayer(
+            savedState,
+            PrayerUiState(today = vm.state.value.today, selectedSet = MysterySet.SORROWFUL),
+        )
+        assertNotNull(restored)
+        assertEquals(supplement, restored!!.customSupplement)
+        assertEquals(vm.state.value.stepIndex, restored.stepIndex)
+        assertEquals(vm.state.value.sequence.size, restored.sequence.size)
+        assertNull(restorePrayer(savedState.replace("formatVersion=2", "formatVersion=1"), restored))
+
+        val extendedSupplement = supplement.copy(decades = supplement.decades + supplement.decades.first())
+        val extendedRestore = restorePrayer(
+            vm.state.value.copy(customSupplement = extendedSupplement).snapshot(),
+            PrayerUiState(today = vm.state.value.today, selectedSet = MysterySet.SORROWFUL),
+        )
+        assertEquals(6, extendedRestore!!.customSupplement!!.decades.size)
+
+        val chapletBase = PrayerUiState(today = vm.state.value.today, selectedSet = MysterySet.SORROWFUL)
+            .copy(sessionGuide = PrayerGuide.DIVINE_MERCY, sessionId = "legacy-chaplet", startedAt = 1L)
+        val legacyChaplet = restorePrayer(chapletBase.snapshot().replace("formatVersion=2", "formatVersion=1"), chapletBase)
+        assertNotNull(legacyChaplet)
 
         state0.sequence.forEachIndexed { idx, step ->
             if (step.prayer != null) {
@@ -219,6 +267,12 @@ class LumenAgentTest {
         assertTrue(sup.isOfflineFallback)
         assertEquals(5, sup.decades.size)
         assertEquals(10, sup.decades.first().beadMeditations.size)
+        assertEquals(1, sup.decades.first().additionalPrayers.size)
+        assertTrue(sup.finalInvocations.isNotEmpty())
+        assertNotNull(sup.closingPrayer)
+        val vaultBody = CatechistPrayerCatalog.fromCustomRosary(sup).body
+        assertTrue(vaultBody.contains("Jaculatória personalizada"))
+        assertTrue(vaultBody.contains("Meditações das contas"))
     }
 
     @Test

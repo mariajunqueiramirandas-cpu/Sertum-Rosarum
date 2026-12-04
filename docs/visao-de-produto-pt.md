@@ -86,7 +86,7 @@ Um acervo categorizado por momento de vida (*Ao acordar, Antes de dormir, Na ang
 
 ### Roteiros de Oração Prontos
 * **Roteiro Catequético (Iniciante):** Explica o porquê de cada etapa (Sinal da Cruz, Oferecimento, as 3 Ave-Marias pelas virtudes da Fé, Esperança e Caridade).
-* **Roteiro Tradicional Completo:** Inclui todas as jaculatórias (*Ó meu Jesus*, *Maria, Mãe da Graça*), *Infinitas Graças*, *Salve Rainha* e a **Ladainha Lauretana**.
+* **Roteiro Tradicional Completo:** Mistérios anunciados na forma tradicional brasileira, jaculatórias plenas (*Ó meu Jesus*, *Maria, Mãe da Graça*, *Ó Maria concebida sem pecado*, *Meu Deus, eu creio*, oferta à Santíssima Trindade e invocações), *Infinitas Graças*, *Salve Rainha*, **Ladainha Lauretana**, oração pelo Santo Padre, pedidos finais e invocações finais.
 * **Outras Coroas Devocionais:** Roteiros estruturados para o *Terço da Divina Misericórdia*, *Terço de São José*, *Coroa das Lágrimas* e *Coroa Franciscana*.
 
 ---
@@ -101,6 +101,7 @@ O diferencial tecnológico do **Sertum Rosarum** é um agente de IA especialista
      * Um **Oferecimento Inicial personalizado**, colocando aquelas intenções em linguagem orante e solene.
      * **Reflexões adaptadas nos 5 Mistérios do dia**, iluminando a dor ou gratidão do usuário através da vida de Cristo.
      * **As 10 meditações curtas de cada dezena** conectando a cena do Evangelho com a graça que o usuário precisa naquele dia.
+     * **Orações e jaculatórias personalizadas**, em quantidade escolhida pelo usuário depois de cada dezena, além de invocações e oração final sob medida. Quando online, o Lumen pesquisa fontes católicas na web para verificar e inspirar essas orações; o roteiro pode ser guardado no cofre de orações.
 2. **Catequista Contextual ("Me explique este Mistério"):**
    * Dentro de qualquer mistério ou oração, o usuário pode pedir ao Lumen explicações sob medida:
      * *"Explique de forma simples para quem está começando."*

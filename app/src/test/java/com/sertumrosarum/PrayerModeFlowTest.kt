@@ -79,9 +79,9 @@ class PrayerModeFlowTest {
         compose.onNodeWithTag("session-mode").assertTextEquals("Oração a sós")
         tap("next-prayer")
         compose.onNodeWithTag("prayer-text").assertTextEquals(FixedPrayer.OFFERING.textFor(PrayerMode.SOLO))
-        repeat(77) { tap("next-prayer") }
+        repeat(84) { tap("next-prayer") }
         compose.onNodeWithTag("prayer-text").assertTextEquals(FixedPrayer.THANKSGIVING.textFor(PrayerMode.SOLO))
-        repeat(2) { tap("next-prayer") }
+        repeat(27) { tap("next-prayer") }
         compose.onNodeWithTag("crown-delivered").assertIsDisplayed()
     }
 
@@ -96,7 +96,7 @@ class PrayerModeFlowTest {
         compose.onNodeWithTag("session-mode").assertTextEquals("Oração a sós")
         tap("decade-4")
         tap("bead-9")
-        repeat(6) { tap("next-prayer") }
+        repeat(12) { tap("next-prayer") }
         compose.onNodeWithTag("litany-call", useUnmergedTree = true).assertTextEquals("Senhor, tende piedade de nós.")
         compose.onNodeWithTag("litany-response", useUnmergedTree = true).assertTextEquals("Senhor, tende piedade de nós.")
     }

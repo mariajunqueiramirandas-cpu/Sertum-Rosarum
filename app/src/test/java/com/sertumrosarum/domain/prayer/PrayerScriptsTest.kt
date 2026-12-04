@@ -27,14 +27,16 @@ class PrayerScriptsTest {
 
     @Test fun `complete rosary prays every invocation and collect after the Salve Rainha`() {
         val steps = PrayerScript.COMPLETE.build(MysterySet.SORROWFUL)
-        assertEquals(59, steps.count { it.isPhysicalBead })
-        assertEquals(5, steps.count { it.reading == DevotionalPrayer.MARY_MOTHER_OF_GRACE })
+        assertEquals(210, steps.size)
+        assertEquals(61, steps.count { it.isPhysicalBead })
+        assertEquals(6, steps.count { it.reading == DevotionalPrayer.MARY_MOTHER_OF_GRACE })
         steps.filter { it.prayer == FixedPrayer.FATIMA }.forEach {
             assertEquals(DevotionalPrayer.MARY_MOTHER_OF_GRACE, steps[steps.indexOf(it) + 1].reading)
         }
         val salve = steps.indexOfFirst { it.prayer == FixedPrayer.HAIL_HOLY_QUEEN }
-        assertEquals(LitanyOfLoreto.invocations, steps.drop(salve + 1).dropLast(1).map { it.reading })
-        assertEquals(DevotionalPrayer.LORETO_CLOSING, steps.last().reading)
+        assertEquals(LitanyOfLoreto.invocations, steps.drop(salve + 1).take(LitanyOfLoreto.invocations.size).map { it.reading })
+        assertEquals(DevotionalPrayer.LORETO_CLOSING, steps[salve + 1 + LitanyOfLoreto.invocations.size].reading)
+        assertTrue(sequenceHasClosingIntercession(steps))
         assertTrue(steps.drop(salve).all { it.phase == PrayerPhase.CLOSING })
     }
 
@@ -53,10 +55,11 @@ class PrayerScriptsTest {
         val reflections = scripts.flatMap { script ->
             MysterySet.entries.flatMap { set ->
                 val sequence = script.build(set)
-                assertEquals(82, sequence.size)
-                assertEquals(59, sequence.count { it.isPhysicalBead })
+                assertEquals(114, sequence.size)
+                assertEquals(61, sequence.count { it.isPhysicalBead })
                 assertEquals(script.offering, sequence[2].reading)
-                assertEquals(script.themedClosing, sequence.last().reading)
+                assertTrue(sequence.any { it.reading == script.themedClosing })
+                assertTrue(sequenceHasClosingIntercession(sequence))
                 (0..4).map { idx ->
                     val detail = requireNotNull(ThemedMeditations.detailFor(script, set, idx))
                     assertTrue(detail.reflection.length > 60 && detail.petition.isNotBlank())
@@ -125,6 +128,13 @@ class PrayerScriptsTest {
         assertThrows(IllegalArgumentException::class.java) { ChapletGroup(reading, reading, 0) }
         assertThrows(IllegalArgumentException::class.java) { definition.copy(groups = emptyList()) }
     }
+
+    private fun sequenceHasClosingIntercession(steps: List<PrayerStep>): Boolean =
+        steps.any { it.reading == DevotionalPrayer.HOLY_FATHER_INTENTIONS } &&
+            steps.any { it.reading == DevotionalPrayer.CHURCH_POPE_AND_COUNTRY } &&
+            steps.any { it.reading?.title?.startsWith("Pedidos finais") == true } &&
+            steps.any { it.reading?.title?.startsWith("Invocações finais") == true } &&
+            steps.last().prayer == FixedPrayer.SIGN_OF_CROSS
 
     private fun assertGroups(steps: List<PrayerStep>, groups: Int, beads: Int) {
         assertEquals((0 until groups).toList(), steps.mapNotNull { it.decadeIndex }.distinct())

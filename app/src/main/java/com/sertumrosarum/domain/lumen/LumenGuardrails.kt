@@ -84,6 +84,7 @@ object LumenGuardrails {
         persona: CatechistPersona,
         mysterySet: MysterySet,
         mood: LumenMood?,
+        options: CustomRosaryOptions = CustomRosaryOptions(),
     ): String = buildString {
         appendLine(persona.promptVoice)
         appendLine()
@@ -98,6 +99,11 @@ object LumenGuardrails {
                 appendLine("Como o fiel está cansado ou seco, mantenha cada frase das 10 contas bem curta (máximo 14 palavras, de um fôlego só).")
             }
         }
+        appendLine("Grau de personalização pedido: ${options.depth.label} — ${options.depth.hint}.")
+        appendLine("Depois de cada dezena, crie exatamente ${options.decadePrayerCount} orações ou jaculatórias originais em 'additionalPrayers'; se o número for 0, use uma lista vazia.")
+        if (!options.personalizeEachBead) appendLine("Não personalize todas as contas; use frases contemplativas universais e simples em beadMeditations.")
+        if (options.generateFinalInvocations) appendLine("Crie 4 a 6 invocações finais personalizadas em 'finalInvocations', cada uma completa, breve e oracional.")
+        if (options.generateClosingPrayer) appendLine("Crie uma oração final original e católica em 'closingPrayer', unindo a intenção do fiel aos mistérios contemplados.")
         appendLine()
         appendLine("REGRAS INVIOLÁVEIS:")
         appendLine("1. NUNCA inclua nem altere o texto do Pai-Nosso, Ave-Maria, Glória, Credo ou Salve Rainha — o app carrega as orações oficiais localmente.")
@@ -114,12 +120,15 @@ object LumenGuardrails {
                   "mysteryNumber": 1,
                   "adaptedReflection": "2-3 frases ligando a cena do Evangelho ao que o fiel está vivendo hoje",
                   "spiritualFruitApplication": "1 frase concreta de fruto espiritual para hoje",
-                  "beadMeditations": ["10 frases curtas contemplativas, uma para cada Ave-Maria desta dezena"]
+                  "beadMeditations": ["10 frases curtas contemplativas, uma para cada Ave-Maria desta dezena"],
+                  "additionalPrayers": ["orações ou jaculatórias originais, breves e fiéis, para rezar depois desta dezena"]
                 }
-              ]
+              ],
+              "finalInvocations": ["invocação personalizada completa"],
+              "closingPrayer": "oração final personalizada ou null"
             }
             """.trimIndent(),
         )
-        appendLine("Inclua exatamente 5 objetos em 'decades' (mysteryNumber 1 a 5), cada um com exatamente 10 strings em 'beadMeditations'.")
+        appendLine("Inclua exatamente 5 objetos em 'decades' (mysteryNumber 1 a 5), cada um com exatamente 10 strings em 'beadMeditations'. As orações personalizadas devem ser inéditas, não copiadas de devocionários, sem atribuição falsa a santos e sem substituir nenhuma oração fixa da Igreja.")
     }
 }

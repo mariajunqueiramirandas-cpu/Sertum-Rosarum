@@ -130,12 +130,15 @@ class TreasuryFlowTest {
         tap("next-prayer"); assertLatin(FixedPrayer.GLORY_BE)
         tap("next-prayer"); assertLatin(FixedPrayer.FATIMA)
         tap("next-prayer")
+        tap("next-prayer")
         compose.onNodeWithTag("prayer-text").assertTextEquals(TreasuryCatalog.latinFor(FixedPrayer.THANKSGIVING)!!.latinSolo!!)
         tap("next-prayer"); assertLatin(FixedPrayer.HAIL_HOLY_QUEEN)
+        repeat(25) { tap("next-prayer") }
+        assertLatin(FixedPrayer.SIGN_OF_CROSS)
         compose.activityRule.scenario.recreate(); compose.awaitSertumReady(); compose.waitForIdle()
         compose.onNodeWithTag("rosary-language-LATIN").assertIsSelected()
-        assertLatin(FixedPrayer.HAIL_HOLY_QUEEN)
+        assertLatin(FixedPrayer.SIGN_OF_CROSS)
         tap("rosary-language-PORTUGUESE")
-        compose.onNodeWithTag("prayer-text").assertTextEquals(FixedPrayer.HAIL_HOLY_QUEEN.text)
+        compose.onNodeWithTag("prayer-text").assertTextEquals(FixedPrayer.SIGN_OF_CROSS.text)
     }
 }

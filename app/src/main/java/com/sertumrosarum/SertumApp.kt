@@ -39,6 +39,7 @@ import com.sertumrosarum.data.lumen.LumenRepository
 import com.sertumrosarum.domain.lumen.CatechistAction
 import com.sertumrosarum.domain.lumen.CatechistContext
 import com.sertumrosarum.domain.lumen.CatechistPrayer
+import com.sertumrosarum.domain.lumen.CatechistPrayerCatalog
 import com.sertumrosarum.domain.lumen.GardenCrownSnapshot
 import com.sertumrosarum.domain.lumen.GardenIntentionSnapshot
 import com.sertumrosarum.domain.lumen.GardenJournalSnapshot
@@ -532,6 +533,9 @@ fun SertumApp(
                                 }
                             },
                             onStartCustomRosary = { supplement ->
+                                if (supplement.options.saveGeneratedPrayer) {
+                                    garden?.setCatechistPrayerSaved(CatechistPrayerCatalog.fromCustomRosary(supplement), true)
+                                }
                                 catechistOpen = false
                                 catechistPrepareSheet = false
                                 model.startCustomRosary(supplement, garden?.selected().orEmpty())

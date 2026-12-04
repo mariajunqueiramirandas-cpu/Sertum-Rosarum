@@ -19,11 +19,29 @@ enum class LumenMood(
     }
 }
 
+enum class CustomRosaryDepth(val id: String, val label: String, val hint: String) {
+    SIMPLE("simples", "Essencial", "Reflexões breves e ritmo leve"),
+    PERSONAL("pessoal", "Pessoal", "Contemplação adaptada à sua vida"),
+    ABUNDANT("abundante", "Abundante", "Meditações, jaculatórias e súplicas mais ricas"),
+}
+
+data class CustomRosaryOptions(
+    val depth: CustomRosaryDepth = CustomRosaryDepth.PERSONAL,
+    val extraPrayersPerDecade: Int = 1,
+    val personalizeEachBead: Boolean = true,
+    val generateFinalInvocations: Boolean = true,
+    val generateClosingPrayer: Boolean = true,
+    val saveGeneratedPrayer: Boolean = false,
+) {
+    val decadePrayerCount: Int get() = extraPrayersPerDecade.coerceIn(0, 3)
+}
+
 data class CustomRosaryDecade(
     val mysteryNumber: Int,
     val adaptedReflection: String,
     val spiritualFruitApplication: String,
     val beadMeditations: List<String>,
+    val additionalPrayers: List<String> = emptyList(),
 )
 
 /**
@@ -39,6 +57,10 @@ data class CustomRosarySupplement(
     val preparatoryPrayer: String? = null,
     val suggestEyesClosed: Boolean = false,
     val decades: List<CustomRosaryDecade> = emptyList(),
+    val finalInvocations: List<String> = emptyList(),
+    val closingPrayer: String? = null,
+    val options: CustomRosaryOptions = CustomRosaryOptions(),
+    val researchSources: List<CatechistSource> = emptyList(),
     val personaId: String = CatechistPersona.DEFAULT.id,
     val isOfflineFallback: Boolean = false,
 ) {

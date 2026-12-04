@@ -9,6 +9,7 @@ import com.sertumrosarum.domain.lumen.CatechistPrayerCatalog
 import com.sertumrosarum.domain.lumen.CatechistProgress
 import com.sertumrosarum.domain.lumen.CatechistSource
 import com.sertumrosarum.domain.lumen.CatechistTurnResult
+import com.sertumrosarum.domain.lumen.CustomRosaryOptions
 import com.sertumrosarum.domain.lumen.CustomRosarySupplement
 import com.sertumrosarum.domain.lumen.LumenGuardrails
 import com.sertumrosarum.domain.lumen.LumenJsonParser
@@ -211,18 +212,33 @@ class LumenRepository(
         persona: CatechistPersona,
         onlineEnabled: Boolean = true,
         userApiKeyOverride: String = "",
+        options: CustomRosaryOptions = CustomRosaryOptions(),
     ): CustomRosarySupplement {
         val clean = LumenGuardrails.sanitizeInput(intention)
         val key = resolveApiKey(userApiKeyOverride)
         if (!onlineEnabled || key.isBlank()) {
-            return OfflineCatechistEngine.generateCustomRosary(clean, mysterySet, mood, persona)
+            return OfflineCatechistEngine.generateCustomRosary(clean, mysterySet, mood, persona, options)
         }
-        val systemPrompt = LumenGuardrails.customRosarySystemPrompt(persona, mysterySet, mood)
+        val systemPrompt = LumenGuardrails.customRosarySystemPrompt(persona, mysterySet, mood, options)
+        val research = if (options.decadePrayerCount > 0 || options.generateFinalInvocations) {
+            client.searchWebPrayers(
+                key,
+                "orações católicas tradicionais aprovadas jaculatórias invocações terço ${researchTopic(clean)}",
+            ).getOrNull()
+        } else null
         val userPrompt = buildString {
             append("Minha intenção para este terço: ")
             append(clean.ifBlank { "Paz no coração e fidelidade no dia de hoje." })
             if (mood != null) {
                 append("\nComo estou me sentindo agora: ${mood.label} (${mood.hint}).")
+            }
+            research?.let {
+                append("\n\nPesquisa web já realizada para fundamentar orações tradicionais:\n")
+                append(it.summary.take(4_000))
+                it.sources.take(5).forEachIndexed { index, source ->
+                    append("\nFonte ${index + 1}: ${source.title} — ${source.url}")
+                }
+                append("\nUse esta pesquisa para verificar autenticidade doutrinal e devocional. Você pode adaptar ou compor orações originais, mas não copie texto extenso nem invente atribuições.")
             }
         }
         val result = client.completeJson(
@@ -240,12 +256,37 @@ class LumenRepository(
                 fallbackIntention = clean,
                 mood = mood,
                 persona = persona,
+                options = options,
             )
         }
-        return parsed ?: OfflineCatechistEngine.generateCustomRosary(clean, mysterySet, mood, persona)
+        return (parsed ?: OfflineCatechistEngine.generateCustomRosary(clean, mysterySet, mood, persona, options))
+            .copy(researchSources = research?.sources.orEmpty())
     }
 
     companion object {
+    internal fun researchTopic(intention: String): String {
+        val words = Regex("[\\p{L}]+").findAll(intention.lowercase()).map { it.value }.toList()
+        fun mentions(vararg terms: String): Boolean = terms.any { term ->
+            if (term.endsWith("*")) words.any { it.startsWith(term.dropLast(1)) } else term in words
+        }
+        val strongBereavement = mentions("luto", "falecimento", "defunto", "óbito", "obito", "falecid*", "enlut*")
+        val deathMentioned = strongBereavement || mentions("morte", "morreu", "morta", "morto")
+        val health = mentions("cirurgia", "saúde", "saude", "doença", "doenca", "hospital", "enferm*")
+        val family = mentions("família", "familia", "famili*", "filh*", "espos*", "marid*", "mãe", "mães", "mae", "maes", "pai", "pais", "casa")
+        val fear = mentions("ansiedade", "medo", "angústia", "angustia", "pavor")
+        return when {
+            strongBereavement || (deathMentioned && !fear) -> "pelos falecidos e enlutados"
+            health -> "para doentes e saúde"
+            deathMentioned && fear -> "pela paz interior"
+            deathMentioned -> "pelos falecidos e enlutados"
+            family -> "pela família"
+            mentions("trabalho", "emprego", "estudo", "decisão", "decisao") -> "pelo trabalho e discernimento"
+            fear || mentions("paz") -> "pela paz interior"
+            mentions("gratidão", "gratidao", "agrade*") -> "em ação de graças"
+            else -> "por intenções pessoais"
+        }
+    }
+
         private const val MAX_TOOL_ROUNDS = 6
     }
 }
