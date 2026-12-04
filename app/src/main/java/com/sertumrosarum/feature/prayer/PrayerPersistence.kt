@@ -65,7 +65,7 @@ internal inline fun <reified T : Enum<T>> enumOr(value: String?, fallback: T): T
 
 private fun restoreCustomSupplement(p: Properties, set: com.sertumrosarum.domain.prayer.MysterySet): CustomRosarySupplement? {
     if (p.getProperty("custom") != "true") return null
-    val decadeCount = p.getProperty("custom.decades")?.toIntOrNull()?.coerceIn(0, 5) ?: 0
+    val decadeCount = p.getProperty("custom.decades")?.toIntOrNull()?.coerceIn(0, 10) ?: 0
     val decades = (0 until decadeCount).map { index ->
         val prefix = "custom.d.$index"
         val beads = (0 until (p.getProperty("$prefix.beads")?.toIntOrNull()?.coerceIn(0, 10) ?: 0))
@@ -113,8 +113,9 @@ private fun restoreCustomSupplement(p: Properties, set: com.sertumrosarum.domain
 
 internal fun restorePrayer(snapshot: String, base: PrayerUiState): PrayerUiState? = runCatching {
     val p = Properties().apply { load(StringReader(snapshot)) }
-    require(p.getProperty("formatVersion") == "2")
+    val formatVersion = p.getProperty("formatVersion")
     val guide = enumOr(p.getProperty("guide"), PrayerGuide.TRADITIONAL)
+    require(formatVersion == "2" || (formatVersion == "1" && !guide.script.isRosary))
     val set = enumOr(p.getProperty("set"), base.selectedSet)
     val focus = (p.getProperty("focusMystery")?.toIntOrNull() ?: 0).coerceIn(0, 4)
     val count = p.getProperty("count").toInt().also { require(it in 0..10000) }

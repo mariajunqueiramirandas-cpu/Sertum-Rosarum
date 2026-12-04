@@ -5,6 +5,7 @@ import com.sertumrosarum.data.lumen.LumenApiClient
 import com.sertumrosarum.data.lumen.LumenRepository
 import com.sertumrosarum.domain.prayer.FixedPrayer
 import com.sertumrosarum.domain.prayer.MysterySet
+import com.sertumrosarum.feature.guides.PrayerGuide
 import com.sertumrosarum.feature.prayer.PrayerSessionViewModel
 import com.sertumrosarum.feature.prayer.PrayerUiState
 import com.sertumrosarum.feature.prayer.restorePrayer
@@ -195,6 +196,18 @@ class LumenAgentTest {
         assertEquals(vm.state.value.stepIndex, restored.stepIndex)
         assertEquals(vm.state.value.sequence.size, restored.sequence.size)
         assertNull(restorePrayer(savedState.replace("formatVersion=2", "formatVersion=1"), restored))
+
+        val extendedSupplement = supplement.copy(decades = supplement.decades + supplement.decades.first())
+        val extendedRestore = restorePrayer(
+            vm.state.value.copy(customSupplement = extendedSupplement).snapshot(),
+            PrayerUiState(today = vm.state.value.today, selectedSet = MysterySet.SORROWFUL),
+        )
+        assertEquals(6, extendedRestore!!.customSupplement!!.decades.size)
+
+        val chapletBase = PrayerUiState(today = vm.state.value.today, selectedSet = MysterySet.SORROWFUL)
+            .copy(sessionGuide = PrayerGuide.DIVINE_MERCY, sessionId = "legacy-chaplet", startedAt = 1L)
+        val legacyChaplet = restorePrayer(chapletBase.snapshot().replace("formatVersion=2", "formatVersion=1"), chapletBase)
+        assertNotNull(legacyChaplet)
 
         state0.sequence.forEachIndexed { idx, step ->
             if (step.prayer != null) {
