@@ -223,7 +223,7 @@ class LumenRepository(
         val research = if (options.decadePrayerCount > 0 || options.generateFinalInvocations) {
             client.searchWebPrayers(
                 key,
-                "orações católicas tradicionais aprovadas jaculatórias invocações para intenção ${clean.take(180)}",
+                "orações católicas tradicionais aprovadas jaculatórias invocações terço ${researchTopic(clean)}",
             ).getOrNull()
         } else null
         val userPrompt = buildString {
@@ -261,6 +261,19 @@ class LumenRepository(
         }
         return (parsed ?: OfflineCatechistEngine.generateCustomRosary(clean, mysterySet, mood, persona, options))
             .copy(researchSources = research?.sources.orEmpty())
+    }
+
+    private fun researchTopic(intention: String): String {
+        val text = intention.lowercase()
+        return when {
+            listOf("cirurgia", "saúde", "saude", "doença", "doenca", "hospital", "enferm").any(text::contains) -> "para doentes e saúde"
+            listOf("família", "familia", "filho", "filha", "espos", "marid", "mãe", "mae", "pai", "casa").any(text::contains) -> "pela família"
+            listOf("trabalho", "emprego", "estudo", "decisão", "decisao").any(text::contains) -> "pelo trabalho e discernimento"
+            listOf("luto", "falecimento", "morte", "defunto").any(text::contains) -> "pelos falecidos e enlutados"
+            listOf("ansiedade", "medo", "angústia", "angustia", "paz").any(text::contains) -> "pela paz interior"
+            listOf("gratidão", "gratidao", "agrade").any(text::contains) -> "em ação de graças"
+            else -> "por intenções pessoais"
+        }
     }
 
     companion object {
