@@ -130,7 +130,6 @@ class TreasuryFlowTest {
         tap("next-prayer"); assertLatin(FixedPrayer.GLORY_BE)
         tap("next-prayer"); assertLatin(FixedPrayer.FATIMA)
         tap("next-prayer")
-        tap("next-prayer")
         compose.onNodeWithTag("prayer-text").assertTextEquals(TreasuryCatalog.latinFor(FixedPrayer.THANKSGIVING)!!.latinSolo!!)
         tap("next-prayer"); assertLatin(FixedPrayer.HAIL_HOLY_QUEEN)
         repeat(25) { tap("next-prayer") }

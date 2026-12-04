@@ -188,8 +188,17 @@ class LumenAgentTest {
         val state0 = vm.state.value
         assertEquals(supplement, state0.customSupplement)
         assertTrue(state0.meditated)
-        assertEquals(122, state0.sequence.size)
+        assertEquals(115, state0.sequence.size)
         assertEquals(5, state0.sequence.count { it.reading?.title?.startsWith("Jaculatória personalizada") == true })
+        val fatimaIndices = state0.sequence.indices.filter { state0.sequence[it].prayer == FixedPrayer.FATIMA }
+        assertEquals(5, fatimaIndices.size)
+        fatimaIndices.forEach { index ->
+            val fatima = state0.sequence[index]
+            val personalized = state0.sequence[index + 1]
+            assertEquals(FixedPrayer.GLORY_BE, state0.sequence[index - 1].prayer)
+            assertEquals(fatima.decadeIndex, personalized.decadeIndex)
+            assertTrue(personalized.reading?.title?.startsWith("Jaculatória personalizada") == true)
+        }
         assertEquals(4, state0.sequence.count { it.reading?.title?.startsWith("Invocação personalizada") == true })
         assertEquals(1, state0.sequence.count { it.reading?.title == "Oração final personalizada" })
         assertEquals(FixedPrayer.SIGN_OF_CROSS, state0.sequence.last().prayer)

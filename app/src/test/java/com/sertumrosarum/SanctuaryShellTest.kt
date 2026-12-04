@@ -194,7 +194,7 @@ class SanctuaryShellTest {
         tap("guide-start")
         tap("decade-4")
         tap("bead-9")
-        repeat(12) { tap("next-prayer") }
+        repeat(11) { tap("next-prayer") }
         compose.onNodeWithTag("prayer-title").assertTextEquals("Ladainha de Nossa Senhora")
         compose.onNodeWithTag("litany-call", useUnmergedTree = true).assertTextEquals("Senhor, tende piedade de nós.")
         compose.onNodeWithTag("litany-response", useUnmergedTree = true).assertTextEquals("Senhor, tende piedade de nós.")

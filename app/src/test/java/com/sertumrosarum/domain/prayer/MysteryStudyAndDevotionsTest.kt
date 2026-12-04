@@ -28,7 +28,7 @@ class MysteryStudyAndDevotionsTest {
         MysterySet.entries.forEach { set ->
             (0..4).forEach { focus ->
                 val steps = PrayerScript.SINGLE_DECADE.build(set, focus)
-                assertEquals(20, steps.size)
+                assertEquals(19, steps.size)
                 assertEquals(1, steps.count { it.isAnnouncement })
                 assertEquals(set.mysteries[focus], steps.first { it.isAnnouncement }.mystery)
                 assertEquals(10, steps.count { it.prayer == FixedPrayer.HAIL_MARY })

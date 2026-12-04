@@ -2,11 +2,6 @@ package com.sertumrosarum.domain.prayer
 
 /** Bundled devotional texts. Variants in popular use are identified in the content notes. */
 object DevotionalPrayer {
-    val MARY_MOTHER_OF_GRACE = PrayerReading(
-        "Maria, Mãe da Graça",
-        "Maria, Mãe da Graça, Mãe de misericórdia.",
-        response = "Na vida e na morte, ampara-nos, ó grande Senhora.",
-    )
     val MARY_CONCEIVED_WITHOUT_SIN = PrayerReading(
         "Ó Maria concebida sem pecado",
         "Ó Maria concebida sem pecado, rogai por nós que recorremos a Vós.",

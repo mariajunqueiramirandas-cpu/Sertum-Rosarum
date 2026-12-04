@@ -27,11 +27,15 @@ class PrayerScriptsTest {
 
     @Test fun `complete rosary prays every invocation and collect after the Salve Rainha`() {
         val steps = PrayerScript.COMPLETE.build(MysterySet.SORROWFUL)
-        assertEquals(210, steps.size)
+        assertEquals(203, steps.size)
         assertEquals(61, steps.count { it.isPhysicalBead })
-        assertEquals(6, steps.count { it.reading == DevotionalPrayer.MARY_MOTHER_OF_GRACE })
-        steps.filter { it.prayer == FixedPrayer.FATIMA }.forEach {
-            assertEquals(DevotionalPrayer.MARY_MOTHER_OF_GRACE, steps[steps.indexOf(it) + 1].reading)
+        val fatimaIndices = steps.indices.filter { steps[it].prayer == FixedPrayer.FATIMA }
+        assertEquals(5, fatimaIndices.size)
+        fatimaIndices.forEach { index ->
+            assertEquals(PrayerPhase.DECADE, steps[index].phase)
+            assertEquals(FixedPrayer.GLORY_BE, steps[index - 1].prayer)
+            assertEquals(DevotionalPrayer.completeDecadeJaculatories,
+                steps.drop(index + 1).take(DevotionalPrayer.completeDecadeJaculatories.size).map { it.reading })
         }
         val salve = steps.indexOfFirst { it.prayer == FixedPrayer.HAIL_HOLY_QUEEN }
         assertEquals(LitanyOfLoreto.invocations, steps.drop(salve + 1).take(LitanyOfLoreto.invocations.size).map { it.reading })
@@ -55,7 +59,7 @@ class PrayerScriptsTest {
         val reflections = scripts.flatMap { script ->
             MysterySet.entries.flatMap { set ->
                 val sequence = script.build(set)
-                assertEquals(114, sequence.size)
+                assertEquals(107, sequence.size)
                 assertEquals(61, sequence.count { it.isPhysicalBead })
                 assertEquals(script.offering, sequence[2].reading)
                 assertTrue(sequence.any { it.reading == script.themedClosing })
