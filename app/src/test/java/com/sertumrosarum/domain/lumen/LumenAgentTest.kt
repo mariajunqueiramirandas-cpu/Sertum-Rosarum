@@ -233,7 +233,9 @@ class LumenAgentTest {
         assertEquals(1, sup.decades.first().additionalPrayers.size)
         assertTrue(sup.finalInvocations.isNotEmpty())
         assertNotNull(sup.closingPrayer)
-        assertTrue(CatechistPrayerCatalog.fromCustomRosary(sup).body.contains("Jaculatória personalizada"))
+        val vaultBody = CatechistPrayerCatalog.fromCustomRosary(sup).body
+        assertTrue(vaultBody.contains("Jaculatória personalizada"))
+        assertTrue(vaultBody.contains("Meditações das contas"))
     }
 
     @Test

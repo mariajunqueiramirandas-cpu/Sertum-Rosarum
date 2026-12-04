@@ -107,6 +107,10 @@ internal object CatechistPrayerCatalog {
                 appendLine("\n## ${decade.mysteryNumber}º mistério${mystery?.let { " · ${it.title}" }.orEmpty()}\n")
                 appendLine(decade.adaptedReflection)
                 if (decade.spiritualFruitApplication.isNotBlank()) appendLine("\n**Fruto:** ${decade.spiritualFruitApplication}")
+                if (decade.beadMeditations.isNotEmpty()) {
+                    appendLine("\n**Meditações das contas**")
+                    decade.beadMeditations.forEachIndexed { index, meditation -> appendLine("\n${index + 1}. $meditation") }
+                }
                 decade.additionalPrayers.forEachIndexed { index, prayer ->
                     appendLine("\n### Jaculatória personalizada ${index + 1}\n\n$prayer")
                 }
