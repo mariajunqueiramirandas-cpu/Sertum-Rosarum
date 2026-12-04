@@ -38,6 +38,8 @@ class LumenAgentTest {
     fun prayerResearchClassifiesWordsWithoutReadingThemInsideOtherWords() {
         assertEquals("pelos falecidos e enlutados", LumenRepository.researchTopic("Peço compaixão no meu luto"))
         assertEquals("pela família", LumenRepository.researchTopic("Rezo pelo meu pai"))
+        assertEquals("pela família", LumenRepository.researchTopic("Pelos meus filhos"))
+        assertEquals("para doentes e saúde", LumenRepository.researchTopic("Tenho cirurgia e medo da morte"))
     }
 
     @Test

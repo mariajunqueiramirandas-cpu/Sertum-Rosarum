@@ -269,12 +269,19 @@ class LumenRepository(
         fun mentions(vararg terms: String): Boolean = terms.any { term ->
             if (term.endsWith("*")) words.any { it.startsWith(term.dropLast(1)) } else term in words
         }
+        val strongBereavement = mentions("luto", "falecimento", "defunto", "óbito", "obito", "falecid*", "enlut*")
+        val deathMentioned = strongBereavement || mentions("morte", "morreu", "morta", "morto")
+        val health = mentions("cirurgia", "saúde", "saude", "doença", "doenca", "hospital", "enferm*")
+        val family = mentions("família", "familia", "famili*", "filh*", "espos*", "marid*", "mãe", "mães", "mae", "maes", "pai", "pais", "casa")
+        val fear = mentions("ansiedade", "medo", "angústia", "angustia", "pavor")
         return when {
-            mentions("luto", "falecimento", "morte", "defunto", "falecido", "falecida") -> "pelos falecidos e enlutados"
-            mentions("cirurgia", "saúde", "saude", "doença", "doenca", "hospital", "enferm*") -> "para doentes e saúde"
-            mentions("família", "familia", "filho", "filha", "espos*", "marid*", "mãe", "mae", "pai", "casa") -> "pela família"
+            strongBereavement || (deathMentioned && family) -> "pelos falecidos e enlutados"
+            health -> "para doentes e saúde"
+            deathMentioned && fear -> "pela paz interior"
+            deathMentioned -> "pelos falecidos e enlutados"
+            family -> "pela família"
             mentions("trabalho", "emprego", "estudo", "decisão", "decisao") -> "pelo trabalho e discernimento"
-            mentions("ansiedade", "medo", "angústia", "angustia", "paz") -> "pela paz interior"
+            fear || mentions("paz") -> "pela paz interior"
             mentions("gratidão", "gratidao", "agrade*") -> "em ação de graças"
             else -> "por intenções pessoais"
         }
