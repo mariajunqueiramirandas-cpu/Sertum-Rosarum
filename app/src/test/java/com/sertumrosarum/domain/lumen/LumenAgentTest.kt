@@ -35,6 +35,12 @@ class LumenAgentTest {
     }
 
     @Test
+    fun prayerResearchClassifiesWordsWithoutReadingThemInsideOtherWords() {
+        assertEquals("pelos falecidos e enlutados", LumenRepository.researchTopic("Peço compaixão no meu luto"))
+        assertEquals("pela família", LumenRepository.researchTopic("Rezo pelo meu pai"))
+    }
+
+    @Test
     fun mistralRequestTargetsDeepSeekFlashWithJsonFormat() {
         val req = LumenJsonParser.buildMistralChatRequest(
             model = LumenGuardrails.DEEPSEEK_FLASH_MODEL,
