@@ -21,6 +21,8 @@ data class PrayerStep(
     val physicalBead: Boolean = prayer == FixedPrayer.OUR_FATHER || prayer == FixedPrayer.HAIL_MARY,
     /** Explicit mystery set for multi-set sequences like the Full 20-Mystery Rosary. */
     val mysterySet: MysterySet? = null,
+    /** Ordinal within the mystery set when it differs from the navigation group, as in a chosen single decade. */
+    val mysteryOrdinal: Int? = null,
 ) {
     val title: String get() = prayer?.title ?: reading?.title ?: requireNotNull(mystery).title
     val text: String get() {
@@ -29,7 +31,7 @@ data class PrayerStep(
         val currentMystery = requireNotNull(mystery)
         val set = mysterySet
         if (set != null && decadeIndex != null) {
-            val ordinal = PortugueseOrdinals[(decadeIndex % 5 + 5) % 5]
+            val ordinal = PortugueseOrdinals[((mysteryOrdinal ?: decadeIndex) % 5 + 5) % 5]
             return "No $ordinal mistério ${set.singular.lowercase()} nós contemplamos ${currentMystery.announcementTitle}.\n\nFruto deste mistério: ${currentMystery.fruitInSentence}."
         }
         return "Contemple ${currentMystery.titleInSentence}.\n\nFruto deste mistério: ${currentMystery.fruitInSentence}."
@@ -65,7 +67,7 @@ object RosarySequenceBuilder {
         val mystery = set.mysteries[index]
         add(PrayerStep(FixedPrayer.SIGN_OF_CROSS, PrayerPhase.INTRODUCTION))
         add(PrayerStep(FixedPrayer.OFFERING, PrayerPhase.INTRODUCTION))
-        add(PrayerStep(phase = PrayerPhase.DECADE, decadeIndex = 0, mystery = mystery, mysterySet = set))
+        add(PrayerStep(phase = PrayerPhase.DECADE, decadeIndex = 0, mystery = mystery, mysterySet = set, mysteryOrdinal = index))
         add(PrayerStep(FixedPrayer.OUR_FATHER, PrayerPhase.DECADE, 0, mystery = mystery, mysterySet = set))
         repeat(10) { bead ->
             add(PrayerStep(FixedPrayer.HAIL_MARY, PrayerPhase.DECADE, 0, bead, 10, mystery, mysterySet = set))

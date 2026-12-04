@@ -58,6 +58,11 @@ class RosarySequenceBuilderTest {
         assertEquals("No quarto mistério doloroso nós contemplamos Jesus carregando a Cruz a caminho do Calvário.\n\nFruto deste mistério: perseverança.", sorrowful[3].text)
     }
 
+    @Test fun `single decade announces the ordinal of the chosen mystery`() {
+        val announcement = RosarySequenceBuilder.buildSingleDecade(MysterySet.GLORIOUS, 3).first { it.isAnnouncement }
+        assertTrue(announcement.text.startsWith("No quarto mistério glorioso nós contemplamos"))
+    }
+
     @Test fun `automatic mystery resolver covers every day of the week`() {
         val expected = listOf(MysterySet.JOYFUL, MysterySet.SORROWFUL, MysterySet.GLORIOUS, MysterySet.LUMINOUS, MysterySet.SORROWFUL, MysterySet.JOYFUL, MysterySet.GLORIOUS)
         DayOfWeek.entries.forEachIndexed { index, day -> assertEquals(expected[index], MysterySet.forDay(day)) }
