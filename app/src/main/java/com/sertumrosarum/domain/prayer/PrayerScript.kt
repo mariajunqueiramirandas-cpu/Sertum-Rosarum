@@ -88,21 +88,23 @@ enum class PrayerScript {
             script.chaplet?.let { return ChapletEngine.build(it) }
             if (script == FULL_ROSARY) return RosarySequenceBuilder.buildFullRosary()
             return buildList {
-                RosarySequenceBuilder.build(set).forEach { step ->
+                val afterSalve = buildList {
+                    if (script == COMPLETE) {
+                        addAll(LitanyOfLoreto.invocations)
+                        add(DevotionalPrayer.LORETO_CLOSING)
+                    }
+                    script.themedClosing?.let { add(it) }
+                }
+                RosarySequenceBuilder.build(
+                    set,
+                    completeJaculatories = script == COMPLETE,
+                    afterSalve = afterSalve,
+                ).forEach { step ->
                     add(step)
                     if (step.prayer == FixedPrayer.OFFERING) script.offering?.let {
                         add(PrayerStep(phase = PrayerPhase.INTRODUCTION, reading = it))
                     }
-                    if (script == COMPLETE && step.prayer == FixedPrayer.FATIMA) {
-                        add(PrayerStep(phase = PrayerPhase.DECADE, decadeIndex = step.decadeIndex,
-                            mystery = step.mystery, reading = DevotionalPrayer.MARY_MOTHER_OF_GRACE, mysterySet = set))
-                    }
                 }
-                if (script == COMPLETE) {
-                    LitanyOfLoreto.invocations.forEach { add(PrayerStep(phase = PrayerPhase.CLOSING, reading = it)) }
-                    add(PrayerStep(phase = PrayerPhase.CLOSING, reading = DevotionalPrayer.LORETO_CLOSING))
-                }
-                script.themedClosing?.let { add(PrayerStep(phase = PrayerPhase.CLOSING, reading = it)) }
             }
         }
     }

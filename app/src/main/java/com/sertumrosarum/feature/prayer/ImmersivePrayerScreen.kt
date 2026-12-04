@@ -177,6 +177,13 @@ fun ImmersivePrayerScreen(
                             SacredText(themedDetail.intention, Modifier.padding(bottom = 12.dp).testTag("themed-meditation"), type.whisper, colors.accentInk, TextAlign.Center)
                         }
                         if (activeMystery != null && announcing && contemplation != null) {
+                            SacredText(
+                                state.prayerText,
+                                Modifier.padding(bottom = 14.dp).widthIn(max = 480.dp).fillMaxWidth().testTag("mystery-announcement"),
+                                type.whisper.copy(fontWeight = FontWeight.Medium),
+                                colors.ink,
+                                TextAlign.Center,
+                            )
                             state.customMysteryDecade?.let { customDecade ->
                                 CustomReflectionBanner(
                                     eyebrow = "Para o que você vive hoje",

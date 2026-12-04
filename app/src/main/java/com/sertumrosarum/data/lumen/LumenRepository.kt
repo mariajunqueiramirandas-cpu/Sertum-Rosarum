@@ -9,6 +9,7 @@ import com.sertumrosarum.domain.lumen.CatechistPrayerCatalog
 import com.sertumrosarum.domain.lumen.CatechistProgress
 import com.sertumrosarum.domain.lumen.CatechistSource
 import com.sertumrosarum.domain.lumen.CatechistTurnResult
+import com.sertumrosarum.domain.lumen.CustomRosaryOptions
 import com.sertumrosarum.domain.lumen.CustomRosarySupplement
 import com.sertumrosarum.domain.lumen.LumenGuardrails
 import com.sertumrosarum.domain.lumen.LumenJsonParser
@@ -211,18 +212,33 @@ class LumenRepository(
         persona: CatechistPersona,
         onlineEnabled: Boolean = true,
         userApiKeyOverride: String = "",
+        options: CustomRosaryOptions = CustomRosaryOptions(),
     ): CustomRosarySupplement {
         val clean = LumenGuardrails.sanitizeInput(intention)
         val key = resolveApiKey(userApiKeyOverride)
         if (!onlineEnabled || key.isBlank()) {
-            return OfflineCatechistEngine.generateCustomRosary(clean, mysterySet, mood, persona)
+            return OfflineCatechistEngine.generateCustomRosary(clean, mysterySet, mood, persona, options)
         }
-        val systemPrompt = LumenGuardrails.customRosarySystemPrompt(persona, mysterySet, mood)
+        val systemPrompt = LumenGuardrails.customRosarySystemPrompt(persona, mysterySet, mood, options)
+        val research = if (options.decadePrayerCount > 0 || options.generateFinalInvocations) {
+            client.searchWebPrayers(
+                key,
+                "orações católicas tradicionais aprovadas jaculatórias invocações para intenção ${clean.take(180)}",
+            ).getOrNull()
+        } else null
         val userPrompt = buildString {
             append("Minha intenção para este terço: ")
             append(clean.ifBlank { "Paz no coração e fidelidade no dia de hoje." })
             if (mood != null) {
                 append("\nComo estou me sentindo agora: ${mood.label} (${mood.hint}).")
+            }
+            research?.let {
+                append("\n\nPesquisa web já realizada para fundamentar orações tradicionais:\n")
+                append(it.summary.take(4_000))
+                it.sources.take(5).forEachIndexed { index, source ->
+                    append("\nFonte ${index + 1}: ${source.title} — ${source.url}")
+                }
+                append("\nUse esta pesquisa para verificar autenticidade doutrinal e devocional. Você pode adaptar ou compor orações originais, mas não copie texto extenso nem invente atribuições.")
             }
         }
         val result = client.completeJson(
@@ -240,9 +256,11 @@ class LumenRepository(
                 fallbackIntention = clean,
                 mood = mood,
                 persona = persona,
+                options = options,
             )
         }
-        return parsed ?: OfflineCatechistEngine.generateCustomRosary(clean, mysterySet, mood, persona)
+        return (parsed ?: OfflineCatechistEngine.generateCustomRosary(clean, mysterySet, mood, persona, options))
+            .copy(researchSources = research?.sources.orEmpty())
     }
 
     companion object {

@@ -60,6 +60,7 @@ object OfflineCatechistEngine {
         mysterySet: MysterySet,
         mood: LumenMood?,
         persona: CatechistPersona,
+        options: CustomRosaryOptions = CustomRosaryOptions(),
     ): CustomRosarySupplement {
         val intention = LumenGuardrails.sanitizeInput(intentionRaw).ifBlank {
             "Pela paz do coração e pela fidelidade no dia de hoje"
@@ -105,10 +106,17 @@ object OfflineCatechistEngine {
             val fruit = "${mystery.fruit}: viver este fruto hoje, $themePhrase."
             val beads = base.beads.mapIndexed { beadIdx, line ->
                 when {
-                    beadIdx == 1 -> "Apresentamos a Jesus a nossa intenção: ${shortNote.take(80)}."
-                    beadIdx == 9 -> "Com Maria, confiamos tudo ao Pai, $themePhrase."
+                    beadIdx == 1 && options.personalizeEachBead -> "Apresentamos a Jesus a nossa intenção: ${shortNote.take(80)}."
+                    beadIdx == 9 && options.personalizeEachBead -> "Com Maria, confiamos tudo ao Pai, $themePhrase."
                     concise -> line.split('.').first().trim().plus(".")
                     else -> line
+                }
+            }
+            val additional = (1..options.decadePrayerCount).map { number ->
+                when (number) {
+                    1 -> "Senhor Jesus, acolhei esta dezena e transformai nossa súplica em confiança serena, $themePhrase."
+                    2 -> "Maria, Mãe querida, apresentai ao vosso Filho aquilo que hoje trazemos no coração."
+                    else -> "Espírito Santo, fazei frutificar em nós a graça deste mistério. Amém."
                 }
             }
             CustomRosaryDecade(
@@ -116,6 +124,7 @@ object OfflineCatechistEngine {
                 adaptedReflection = reflection,
                 spiritualFruitApplication = fruit,
                 beadMeditations = beads,
+                additionalPrayers = additional,
             )
         }
 
@@ -126,6 +135,14 @@ object OfflineCatechistEngine {
             preparatoryPrayer = prep,
             suggestEyesClosed = mood?.suggestEyesClosed == true,
             decades = decades,
+            finalInvocations = if (options.generateFinalInvocations) listOf(
+                "Jesus, confiança e fortaleza dos que rezam, tende piedade de nós.",
+                "Maria, Mãe que intercede por nossa intenção, rogai por nós.",
+                "São José, guardião das famílias, rogai por nós.",
+                "Santos Anjos de Deus, protegei-nos em nosso caminho.",
+            ) else emptyList(),
+            closingPrayer = if (options.generateClosingPrayer) "Senhor Jesus, recebei este terço oferecido por nossa intenção. Que a meditação destes mistérios nos torne mais dóceis à graça, mais atentos aos irmãos e mais firmes na esperança. Por Cristo, nosso Senhor. Amém." else null,
+            options = options,
             personaId = persona.id,
             isOfflineFallback = true,
         )

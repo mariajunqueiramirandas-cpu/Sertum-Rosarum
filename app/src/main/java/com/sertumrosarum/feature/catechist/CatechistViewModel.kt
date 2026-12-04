@@ -9,6 +9,7 @@ import com.sertumrosarum.domain.lumen.CatechistContext
 import com.sertumrosarum.domain.lumen.CatechistMessage
 import com.sertumrosarum.domain.lumen.CatechistPersona
 import com.sertumrosarum.domain.lumen.CatechistProgress
+import com.sertumrosarum.domain.lumen.CustomRosaryOptions
 import com.sertumrosarum.domain.lumen.CustomRosarySupplement
 import com.sertumrosarum.domain.lumen.LumenGuardrails
 import com.sertumrosarum.domain.lumen.LumenMood
@@ -195,6 +196,7 @@ class CatechistViewModel(
         intention: String,
         mysterySet: MysterySet,
         mood: LumenMood?,
+        options: CustomRosaryOptions = CustomRosaryOptions(),
         onReady: (CustomRosarySupplement) -> Unit,
     ) {
         if (mutableState.value.isPreparingRosary) return
@@ -208,6 +210,7 @@ class CatechistViewModel(
                 persona = snapshot.persona,
                 onlineEnabled = snapshot.onlineEnabled,
                 userApiKeyOverride = snapshot.customApiKey,
+                options = options,
             )
             mutableState.update { it.copy(isPreparingRosary = false) }
             onReady(supplement)

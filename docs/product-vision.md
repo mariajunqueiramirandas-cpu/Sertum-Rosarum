@@ -82,7 +82,7 @@ A structured library of Catholic prayers organized by moment of life (*Ao acorda
 
 ### 4.3 Ready-Made Prayer Scripts (`Roteiros de Oração Prontos`)
 * **Catechetical Beginner Script (`Roteiro Catequético`)**: Explains the purpose of every step (Sign of the Cross, Offering, the 3 Hail Marys for Faith, Hope, and Charity).
-* **Complete Traditional Script (`Roteiro Tradicional Completo`)**: Includes all traditional jaculatories (*Ó meu Jesus*, *Maria, Mãe da Graça*), *Infinitas Graças*, *Salve Rainha*, and the **Litany of Loreto (`Ladainha Lauretana`)**.
+* **Complete Traditional Script (`Roteiro Tradicional Completo`)**: Traditionally announced mysteries, full Brazilian jaculatories (*Ó meu Jesus*, *Maria, Mãe da Graça*, *Ó Maria concebida sem pecado*, *Meu Deus, eu creio*, the Holy Trinity offering and invocations), *Infinitas Graças*, *Salve Rainha*, the **Litany of Loreto (`Ladainha Lauretana`)**, prayers for the Holy Father, final petitions and final invocations.
 * **Other Devotional Crowns (`Outras Coroas Devocionais`)**: Structured scripts and custom bead counters for the *Terço da Divina Misericórdia*, *Terço de São José*, *Coroa das Lágrimas*, and *Coroa Franciscana*.
 
 ---

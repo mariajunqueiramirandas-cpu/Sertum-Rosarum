@@ -132,9 +132,12 @@ class LumenAgentTest {
                   "mysteryNumber": 1,
                   "adaptedReflection": "No Horto das Oliveiras, Cristo acolhe toda angústia.",
                   "spiritualFruitApplication": "Confiar a cirurgia ao Pai.",
-                  "beadMeditations": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+                  "beadMeditations": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+                  "additionalPrayers": ["Senhor, acolhei esta dezena pela cirurgia."]
                 }
-              ]
+              ],
+              "finalInvocations": ["Nossa Senhora da Saúde, rogai por nós."],
+              "closingPrayer": "Senhor, recebei este terço e concedei serenidade. Amém."
             }
             ```
         """.trimIndent()
@@ -150,6 +153,9 @@ class LumenAgentTest {
         assertTrue(sup.suggestEyesClosed)
         assertEquals("No Horto das Oliveiras, Cristo acolhe toda angústia.", sup.decadeFor(0)?.adaptedReflection)
         assertEquals("3", sup.beadMeditationFor(0, 2))
+        assertEquals(listOf("Senhor, acolhei esta dezena pela cirurgia."), sup.decadeFor(0)?.additionalPrayers)
+        assertEquals(listOf("Nossa Senhora da Saúde, rogai por nós."), sup.finalInvocations)
+        assertEquals("Senhor, recebei este terço e concedei serenidade. Amém.", sup.closingPrayer)
         assertFalse(sup.isOfflineFallback)
     }
 
@@ -169,6 +175,11 @@ class LumenAgentTest {
         val state0 = vm.state.value
         assertEquals(supplement, state0.customSupplement)
         assertTrue(state0.meditated)
+        assertEquals(122, state0.sequence.size)
+        assertEquals(5, state0.sequence.count { it.reading?.title?.startsWith("Jaculatória personalizada") == true })
+        assertEquals(4, state0.sequence.count { it.reading?.title?.startsWith("Invocação personalizada") == true })
+        assertEquals(1, state0.sequence.count { it.reading?.title == "Oração final personalizada" })
+        assertEquals(FixedPrayer.SIGN_OF_CROSS, state0.sequence.last().prayer)
 
         state0.sequence.forEachIndexed { idx, step ->
             if (step.prayer != null) {
@@ -219,6 +230,10 @@ class LumenAgentTest {
         assertTrue(sup.isOfflineFallback)
         assertEquals(5, sup.decades.size)
         assertEquals(10, sup.decades.first().beadMeditations.size)
+        assertEquals(1, sup.decades.first().additionalPrayers.size)
+        assertTrue(sup.finalInvocations.isNotEmpty())
+        assertNotNull(sup.closingPrayer)
+        assertTrue(CatechistPrayerCatalog.fromCustomRosary(sup).body.contains("Jaculatória personalizada"))
     }
 
     @Test

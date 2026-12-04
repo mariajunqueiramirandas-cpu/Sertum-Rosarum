@@ -259,6 +259,7 @@ object LumenJsonParser {
         fallbackIntention: String,
         mood: LumenMood?,
         persona: CatechistPersona,
+        options: CustomRosaryOptions = CustomRosaryOptions(),
     ): CustomRosarySupplement? {
         val cleaned = stripCodeFence(rawJson)
         val obj = parseValue(cleaned) as? Map<*, *> ?: return null
@@ -275,9 +276,19 @@ object LumenJsonParser {
                 ?.mapNotNull { (it as? String)?.trim()?.takeIf { s -> s.isNotBlank() } }
                 ?.take(10)
                 .orEmpty()
-            CustomRosaryDecade(num, reflection, fruit, beads)
+            val additional = (m["additionalPrayers"] as? List<*>)
+                ?.mapNotNull { (it as? String)?.trim()?.takeIf { s -> s.isNotBlank() } }
+                ?.take(options.decadePrayerCount)
+                .orEmpty()
+            CustomRosaryDecade(num, reflection, fruit, beads, additional)
         }.sortedBy { it.mysteryNumber }
         if (decades.isEmpty()) return null
+        val finalInvocations = if (!options.generateFinalInvocations) emptyList() else (obj["finalInvocations"] as? List<*>)
+            ?.mapNotNull { (it as? String)?.trim()?.takeIf { s -> s.isNotBlank() } }
+            ?.take(8)
+            .orEmpty()
+        val closingPrayer = if (!options.generateClosingPrayer) null else
+            (obj["closingPrayer"] as? String)?.trim()?.takeIf { it.isNotBlank() && !it.equals("null", true) }
         return CustomRosarySupplement(
             mysterySet = mysterySet,
             userIntentionSummary = summary,
@@ -285,6 +296,9 @@ object LumenJsonParser {
             preparatoryPrayer = prep,
             suggestEyesClosed = mood?.suggestEyesClosed == true,
             decades = decades,
+            finalInvocations = finalInvocations,
+            closingPrayer = closingPrayer,
+            options = options,
             personaId = persona.id,
             isOfflineFallback = false,
         )

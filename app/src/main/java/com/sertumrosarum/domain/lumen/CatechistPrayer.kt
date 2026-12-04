@@ -97,6 +97,39 @@ internal object CatechistPrayerCatalog {
         return CatechistPrayer("guide:${guide.name}", guide.title, guide.summary, body, "Roteiro do aplicativo", guideName = guide.name)
     }
 
+    fun fromCustomRosary(supplement: CustomRosarySupplement): CatechistPrayer {
+        val title = "Terço meu · ${supplement.userIntentionSummary.take(56).trimEnd()}"
+        val body = buildString {
+            appendLine("## Oferecimento\n\n${supplement.personalizedOffering}")
+            supplement.preparatoryPrayer?.let { appendLine("\n## Preparação\n\n$it") }
+            supplement.decades.forEach { decade ->
+                val mystery = supplement.mysterySet.mysteries.getOrNull(decade.mysteryNumber - 1)
+                appendLine("\n## ${decade.mysteryNumber}º mistério${mystery?.let { " · ${it.title}" }.orEmpty()}\n")
+                appendLine(decade.adaptedReflection)
+                if (decade.spiritualFruitApplication.isNotBlank()) appendLine("\n**Fruto:** ${decade.spiritualFruitApplication}")
+                decade.additionalPrayers.forEachIndexed { index, prayer ->
+                    appendLine("\n### Jaculatória personalizada ${index + 1}\n\n$prayer")
+                }
+            }
+            supplement.closingPrayer?.let { appendLine("\n## Oração final personalizada\n\n$it") }
+            if (supplement.finalInvocations.isNotEmpty()) {
+                appendLine("\n## Invocações personalizadas")
+                supplement.finalInvocations.forEach { appendLine("\n- $it") }
+            }
+            if (supplement.researchSources.isNotEmpty()) {
+                appendLine("\n## Fontes consultadas por Lumen")
+                supplement.researchSources.take(5).forEach { appendLine("\n- [${it.title}](${it.url})") }
+            }
+        }.trim()
+        return CatechistPrayer(
+            id = "custom-rosary:${UUID.randomUUID()}",
+            title = title,
+            description = "Roteiro de terço personalizado por Lumen para os mistérios ${supplement.mysterySet.label.lowercase()}.",
+            body = body,
+            attribution = "Composto ou verificado por Lumen; orações fixas da Igreja permanecem no roteiro do aplicativo.",
+        )
+    }
+
     private fun StringBuilder.appendPrayer(step: PrayerStep) {
         appendPrayer(step.intention?.let { "${step.title} · $it" } ?: step.title, step.text, step.reading?.response)
     }

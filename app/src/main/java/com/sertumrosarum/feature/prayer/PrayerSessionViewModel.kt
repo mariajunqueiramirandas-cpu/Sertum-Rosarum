@@ -7,6 +7,7 @@ import com.sertumrosarum.domain.liturgy.LiturgicalDay
 import com.sertumrosarum.domain.lumen.CustomRosarySupplement
 import com.sertumrosarum.domain.treasury.PrayerLanguage
 import com.sertumrosarum.domain.prayer.ChapletContemplations
+import com.sertumrosarum.domain.prayer.DevotionalPrayer
 import com.sertumrosarum.domain.prayer.FixedPrayer
 import com.sertumrosarum.domain.prayer.Mystery
 import com.sertumrosarum.domain.prayer.MysterySet
@@ -15,7 +16,9 @@ import com.sertumrosarum.domain.prayer.MysteryStudy
 import com.sertumrosarum.domain.prayer.MysteryStudyCatalog
 import com.sertumrosarum.domain.prayer.PrayerMode
 import com.sertumrosarum.domain.prayer.PrayerPhase
+import com.sertumrosarum.domain.prayer.PrayerReading
 import com.sertumrosarum.domain.prayer.PrayerScript
+import com.sertumrosarum.domain.prayer.PrayerStep
 import com.sertumrosarum.domain.prayer.ThemedMeditations
 import com.sertumrosarum.domain.prayer.ThemedMysteryDetail
 import com.sertumrosarum.feature.guides.PrayerGuide
@@ -40,6 +43,38 @@ enum class SanctuaryTab(val label: String, val caption: String) {
     GARDEN("Meu Jardim", "Diário e intenções"),
 }
 enum class PrayerPulse { SOFT, TRANSITION, COMPLETION }
+
+private fun weaveCustomPrayers(base: List<PrayerStep>, supplement: CustomRosarySupplement?): List<PrayerStep> {
+    if (supplement == null) return base
+    return buildList {
+        base.forEachIndexed { index, step ->
+            val isFinalSign = index == base.lastIndex && step.phase == PrayerPhase.CLOSING && step.prayer == FixedPrayer.SIGN_OF_CROSS
+            if (isFinalSign) {
+                supplement.closingPrayer?.takeIf { it.isNotBlank() }?.let { prayer ->
+                    add(PrayerStep(phase = PrayerPhase.CLOSING, reading = PrayerReading("Oração final personalizada", prayer)))
+                }
+                supplement.finalInvocations.forEachIndexed { invocationIndex, invocation ->
+                    add(PrayerStep(phase = PrayerPhase.CLOSING, reading = PrayerReading("Invocação personalizada ${invocationIndex + 1}", invocation)))
+                }
+            }
+            add(step)
+            if (step.phase == PrayerPhase.DECADE && step.reading == DevotionalPrayer.MARY_MOTHER_OF_GRACE) {
+                val decadeIndex = step.decadeIndex ?: return@forEachIndexed
+                supplement.decadeFor(decadeIndex % 5)?.additionalPrayers?.forEachIndexed { prayerIndex, prayer ->
+                    add(
+                        PrayerStep(
+                            phase = PrayerPhase.DECADE,
+                            decadeIndex = decadeIndex,
+                            mystery = step.mystery,
+                            reading = PrayerReading("Jaculatória personalizada ${prayerIndex + 1}", prayer),
+                            mysterySet = step.mysterySet,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
 
 data class PrayerUiState(
     val today: LocalDate,
@@ -69,7 +104,7 @@ data class PrayerUiState(
 ) {
     val liturgicalDay: LiturgicalDay get() = LiturgicalCalendar.forDate(today)
     val script get() = sessionGuide.script
-    val sequence = script.build(sessionSet, sessionFocusMystery)
+    val sequence = weaveCustomPrayers(script.build(sessionSet, sessionFocusMystery), customSupplement)
     val step get() = sequence[stepIndex]
     /** Fixed liturgical prayers ALWAYS resolve from [FixedPrayer] and can never be replaced by Lumen. */
     val prayerText get() = step.prayer?.textFor(sessionMode) ?: step.reading?.textFor(sessionMode) ?: step.text

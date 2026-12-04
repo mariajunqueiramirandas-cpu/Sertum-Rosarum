@@ -258,7 +258,7 @@ class PocoDisplayLayoutTest {
         compose.runOnIdle {
             model.jumpToDecade(4)
             model.jumpToBead(9)
-            repeat(5) { model.next() }
+            repeat(31) { model.next() }
         }
         compose.onNodeWithTag("crown-delivered").assertIsDisplayed()
         compose.onNodeWithTag("return-sanctuary").assertIsDisplayed()

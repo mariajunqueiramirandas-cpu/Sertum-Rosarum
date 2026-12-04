@@ -39,7 +39,7 @@ Lumen uses **16 Mistral function-calling tools** declared in `LumenTools.mistral
 8. **`read_current_prayer_session`** — Reads the live active/paused prayer session (guide, mystery, decade, bead, meditated mode, offered intentions).
 
 ### 2.2 Write & Action Tools (6)
-9. **`build_custom_rosary`** — Crafts a complete personalized Rosary (all 5 decades + 50 bead meditations, or 1 focused decade + 10 bead meditations) with `personalizedOffering`, `preparatoryPrayer`, and `suggestEyesClosed`, attaching a 1-tap launch card while keeping `FixedPrayer` strictly immutable.
+9. **`build_custom_rosary`** — Crafts a complete personalized Rosary (all 5 decades + 50 bead meditations, or 1 focused decade + 10 bead meditations) with `personalizedOffering`, `preparatoryPrayer`, and `suggestEyesClosed`, attaching a 1-tap launch card while keeping `FixedPrayer` strictly immutable. The composer exposes user-controlled customization depth, 0–3 original post-decade prayers/jaculatories, personalized final invocations and closing prayer; generated prayers are not limited to the static prayer bank and can be saved as a custom-rosary prayer in the vault.
 10. **`suggest_prayer_guide`** — Attaches a 1-tap launch card for any bundled guide in `Roteiros` (including mystery set, focus decade, and meditated toggle).
 11. **`manage_intention`** — Mutates real Room `Meu Jardim` intentions (`create`, `mark_thanksgiving` with answered note, or `select_for_next_rosary`).
 12. **`save_journal_reflection`** — Saves a contemplative reflection directly into the user's `Diário` in Room.
@@ -48,7 +48,7 @@ Lumen uses **16 Mistral function-calling tools** declared in `LumenTools.mistral
 
 ### 2.3 Contextual Catechist, Interior State & Contemplative Memory
 * **`send_interim_reply`** posts a short message to the chat while the catechist continues a longer task. The message stays in the conversation when the final reply arrives.
-* **`search_web_prayers`** finds prayers and devotional sources beyond the Tesouro through Mistral web search in online mode. The chat links to the cited pages.
+* **`search_web_prayers`** finds prayers and devotional sources beyond the Tesouro through Mistral web search in online mode. The chat links to the cited pages. Custom Rosary preparation also uses this research before composing optional personalized prayers, and the saved vault entry records the consulted sources.
 * **Contextual Mystery Bridge**: From the Immersive Prayer Screen's `mystery-sheet` (*"Conversar com [nome] sobre este mistério"*), opens the catechist pre-seeded with the active mystery and bead context.
 * **Interior State Adaptation**: Automatically adapts offering length, bead meditations, and `"Eyes Closed"` mode suggestion for fatigue, anxiety, grief, or spiritual dryness.
 * **Contemplative Memory (`LumenMemoryUseCase`)**: On `Início`, inspects `Meu Jardim` intentions prayed 5–14 days ago and gently invites renewal or thanksgiving in today's crown.
