@@ -40,6 +40,7 @@ class LumenAgentTest {
         assertEquals("pela família", LumenRepository.researchTopic("Rezo pelo meu pai"))
         assertEquals("pela família", LumenRepository.researchTopic("Pelos meus filhos"))
         assertEquals("para doentes e saúde", LumenRepository.researchTopic("Tenho cirurgia e medo da morte"))
+        assertEquals("pelos falecidos e enlutados", LumenRepository.researchTopic("Consolo após a morte do meu amigo na cirurgia"))
     }
 
     @Test

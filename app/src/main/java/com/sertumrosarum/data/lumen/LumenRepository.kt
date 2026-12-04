@@ -275,7 +275,7 @@ class LumenRepository(
         val family = mentions("família", "familia", "famili*", "filh*", "espos*", "marid*", "mãe", "mães", "mae", "maes", "pai", "pais", "casa")
         val fear = mentions("ansiedade", "medo", "angústia", "angustia", "pavor")
         return when {
-            strongBereavement || (deathMentioned && family) -> "pelos falecidos e enlutados"
+            strongBereavement || (deathMentioned && !fear) -> "pelos falecidos e enlutados"
             health -> "para doentes e saúde"
             deathMentioned && fear -> "pela paz interior"
             deathMentioned -> "pelos falecidos e enlutados"
