@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -61,6 +62,42 @@ class SanctuaryShellTest {
         back()
         compose.onNodeWithTag("bottom-bar").assertIsDisplayed()
         compose.onNodeWithTag("resume").assertIsDisplayed()
+    }
+
+    @Test fun `the rose marker follows non-bead prayers without changing the Ave Maria garland`() {
+        fun assertRosePrayer(title: String) {
+            compose.onNodeWithTag("rose-prayer").assertIsDisplayed().assertTextEquals(title)
+        }
+
+        tap("mystery-JOYFUL")
+        tap("start-rosary")
+        assertRosePrayer("Sinal da Cruz")
+        tap("next-prayer")
+        assertRosePrayer("Oferecimento do Terço")
+        tap("bead-2")
+        compose.onNodeWithTag("rose-prayer").assertDoesNotExist()
+        compose.onNodeWithTag("bead-2").assertIsSelected()
+        tap("next-prayer")
+        assertRosePrayer("Glória ao Pai")
+        tap("next-prayer")
+        assertRosePrayer("A Anunciação")
+        tap("next-prayer")
+        assertRosePrayer("Pai-Nosso")
+        compose.onNodeWithTag("bead-0").assertIsNotSelected()
+
+        tap("decade-4")
+        tap("bead-9")
+        compose.onNodeWithTag("bead-9").assertIsSelected()
+        tap("next-prayer")
+        assertRosePrayer("Glória ao Pai")
+        tap("next-prayer")
+        assertRosePrayer("Ó meu Jesus")
+        compose.onNodeWithTag("bead-9").assertIsNotSelected()
+        tap("next-prayer")
+        assertRosePrayer("Infinitas Graças")
+        compose.onNodeWithTag("bead-0").assertDoesNotExist()
+        tap("next-prayer")
+        assertRosePrayer("Salve Rainha")
     }
 
     @Test fun `each devotional crown shows its shape and can start from its sheet`() {
@@ -194,7 +231,7 @@ class SanctuaryShellTest {
         tap("guide-start")
         tap("decade-4")
         tap("bead-9")
-        repeat(12) { tap("next-prayer") }
+        repeat(11) { tap("next-prayer") }
         compose.onNodeWithTag("prayer-title").assertTextEquals("Ladainha de Nossa Senhora")
         compose.onNodeWithTag("litany-call", useUnmergedTree = true).assertTextEquals("Senhor, tende piedade de nós.")
         compose.onNodeWithTag("litany-response", useUnmergedTree = true).assertTextEquals("Senhor, tende piedade de nós.")

@@ -43,7 +43,7 @@ data class PrayerStep(
 
 object RosarySequenceBuilder {
     /**
-     * The traditional Brazilian Rosary: the opening jaculatória, five contemplative decades,
+     * The traditional Brazilian Rosary: the opening prayers, five contemplative decades,
      * the closing prayer of the Rosary, prayers for the Holy Father, final petitions and invocations.
      *
      * [afterSalve] inserts script-specific readings (such as the Loreto litany or a themed closing)
@@ -74,7 +74,6 @@ object RosarySequenceBuilder {
         }
         add(PrayerStep(FixedPrayer.GLORY_BE, PrayerPhase.DECADE, 0, mystery = mystery, mysterySet = set))
         add(PrayerStep(FixedPrayer.FATIMA, PrayerPhase.DECADE, 0, mystery = mystery, mysterySet = set))
-        add(PrayerStep(phase = PrayerPhase.DECADE, decadeIndex = 0, mystery = mystery, reading = DevotionalPrayer.MARY_MOTHER_OF_GRACE, mysterySet = set))
         addClosing(emptyList(), concise = true)
     }
 
@@ -101,8 +100,6 @@ object RosarySequenceBuilder {
             add(PrayerStep(FixedPrayer.HAIL_MARY, PrayerPhase.INTRODUCTION, beadIndex = index, beadCount = 3, intention = virtue))
         }
         introductory(FixedPrayer.GLORY_BE)
-        introductory(FixedPrayer.FATIMA)
-        add(PrayerStep(phase = PrayerPhase.INTRODUCTION, reading = DevotionalPrayer.MARY_MOTHER_OF_GRACE))
     }
 
     private fun MutableList<PrayerStep>.addDecade(
@@ -118,7 +115,6 @@ object RosarySequenceBuilder {
         }
         add(PrayerStep(FixedPrayer.GLORY_BE, PrayerPhase.DECADE, decade, mystery = mystery, mysterySet = set))
         add(PrayerStep(FixedPrayer.FATIMA, PrayerPhase.DECADE, decade, mystery = mystery, mysterySet = set))
-        add(PrayerStep(phase = PrayerPhase.DECADE, decadeIndex = decade, mystery = mystery, reading = DevotionalPrayer.MARY_MOTHER_OF_GRACE, mysterySet = set))
         if (completeJaculatories) {
             DevotionalPrayer.completeDecadeJaculatories.forEach { jaculatory ->
                 add(PrayerStep(phase = PrayerPhase.DECADE, decadeIndex = decade, mystery = mystery, reading = jaculatory, mysterySet = set))

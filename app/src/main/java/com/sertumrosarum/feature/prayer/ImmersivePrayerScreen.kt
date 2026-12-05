@@ -116,6 +116,7 @@ fun ImmersivePrayerScreen(
     val announcing = step.isAnnouncement
     val latinText = if (state.sessionMode == PrayerMode.SOLO) latin?.latinSolo ?: latin?.latin else latin?.latin
     val inLatin = language == PrayerLanguage.LATIN && latinText != null
+    val prayerTitle = if (inLatin) latin?.latinTitle ?: step.title else step.title
     var contemplating by rememberSaveable(state.stepIndex) { mutableStateOf(false) }
     var readingSection by rememberSaveable(state.stepIndex) { mutableIntStateOf(0) }
     val showOfferedOnStep = state.offeredIntentions.isNotEmpty() &&
@@ -148,7 +149,7 @@ fun ImmersivePrayerScreen(
                 ) {
                     if (state.eyesClosed) {
                         val titleStyle = if (shortScreen || largeText) type.section else type.heading
-                        SacredText(if (inLatin) latin?.latinTitle ?: step.title else step.title, Modifier.fillMaxWidth().testTag("prayer-title"), if (inLatin) titleStyle.inLatin else titleStyle, align = TextAlign.Center)
+                        SacredText(prayerTitle, Modifier.fillMaxWidth().testTag("prayer-title"), if (inLatin) titleStyle.inLatin else titleStyle, align = TextAlign.Center)
                         if (!shortScreen && !largeText) {
                             SacredText("Reze no seu tempo.\nO toque acompanha sua oração.", Modifier.padding(top = 10.dp), type.whisper, colors.secondary, TextAlign.Center)
                         }
@@ -165,7 +166,7 @@ fun ImmersivePrayerScreen(
                                 Spacer(Modifier.height(4.dp))
                             }
                             val titleStyle = if (shortScreen) type.section else type.heading
-                            SacredText(if (inLatin) latin?.latinTitle ?: step.title else step.title, Modifier.testTag("prayer-title"), if (inLatin) titleStyle.inLatin else titleStyle, align = TextAlign.Center)
+                            SacredText(prayerTitle, Modifier.testTag("prayer-title"), if (inLatin) titleStyle.inLatin else titleStyle, align = TextAlign.Center)
                             if (!shortScreen) {
                                 SacredFlourish(Modifier.padding(top = 6.dp, bottom = 8.dp))
                             } else Spacer(Modifier.height(8.dp))
@@ -263,11 +264,19 @@ fun ImmersivePrayerScreen(
             Column(Modifier.padding(horizontal = page).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, if (state.eyesClosed) Alignment.End else Alignment.Start), verticalAlignment = Alignment.CenterVertically) {
                     if (!state.eyesClosed) {
-                        SacredText(
-                            beadLabel,
-                            Modifier.weight(1f).testTag("bead-counter").semantics { liveRegion = LiveRegionMode.Polite },
-                            type.micro, colors.secondary,
-                        )
+                        Column(Modifier.weight(1f)) {
+                            if (state.script.isRosary && !step.isSmallBead) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    RoseMark(Modifier.size(18.dp))
+                                    SacredText(prayerTitle, Modifier.weight(1f).testTag("rose-prayer"), type.micro, colors.accentInk, maxLines = 1)
+                                }
+                            }
+                            SacredText(
+                                beadLabel,
+                                Modifier.fillMaxWidth().testTag("bead-counter").semantics { liveRegion = LiveRegionMode.Polite },
+                                type.micro, colors.secondary,
+                            )
+                        }
                     }
                     Row(
                         Modifier.weight(1f, fill = false).clip(RoundedCornerShape(16.dp))

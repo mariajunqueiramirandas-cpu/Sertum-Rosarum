@@ -42,7 +42,7 @@ class PrayerSessionViewModelTest {
         assertEquals(PrayerMode.SOLO, model.state.value.sessionMode)
         model.next()
         assertTrue(model.state.value.prayerText.startsWith("Divino Jesus, eu Vos ofereço"))
-        repeat(84) { model.next() }
+        repeat(77) { model.next() }
         assertEquals(FixedPrayer.THANKSGIVING, model.state.value.step.prayer)
         assertTrue(model.state.value.prayerText.startsWith("Infinitas graças vos dou"))
         model.next()
@@ -139,16 +139,17 @@ class PrayerSessionViewModelTest {
         }
     }
 
-    @Test fun `all 112 steps can be traversed forward and backward without skipping boundaries`() {
+    @Test fun `all steps can be traversed forward and backward without skipping boundaries`() {
         val model = model()
         model.start()
-        repeat(111) { index ->
+        val lastIndex = model.state.value.sequence.lastIndex
+        repeat(lastIndex) { index ->
             assertEquals(index, model.state.value.stepIndex)
             assertNotNull(model.next())
         }
         assertEquals(SanctuaryScreen.PRAYER, model.state.value.screen)
         assertEquals(FixedPrayer.SIGN_OF_CROSS, model.state.value.step.prayer)
-        repeat(111) { model.previous() }
+        repeat(lastIndex) { model.previous() }
         assertEquals(0, model.state.value.stepIndex)
         model.previous()
         assertEquals(0, model.state.value.stepIndex)
@@ -157,7 +158,7 @@ class PrayerSessionViewModelTest {
     @Test fun `last prayer must be prayed before delivery and completed session ignores next`() {
         val model = model()
         model.start()
-        repeat(111) { model.next() }
+        repeat(model.state.value.sequence.lastIndex) { model.next() }
         assertNull(model.state.value.finishedAt)
         assertEquals(PrayerPulse.COMPLETION, model.next())
         assertEquals(SanctuaryScreen.DELIVERED, model.state.value.screen)
@@ -208,10 +209,10 @@ class PrayerSessionViewModelTest {
     @Test fun `closing prayers show the full crown and cannot jump to beads`() {
         val model = model()
         model.start()
-        repeat(85) { model.next() }
+        repeat(78) { model.next() }
         assertEquals(5, model.state.value.completedDecades)
         model.jumpToBead(0)
-        assertEquals(85, model.state.value.stepIndex)
+        assertEquals(78, model.state.value.stepIndex)
     }
 
     @Test fun `home selection never mutates a paused crown and restart uses the new mysteries`() {

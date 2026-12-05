@@ -50,7 +50,7 @@ enum class PrayerGuide(
         GuideShelf.ROSARY, "Terço tradicional", "O caminho de sempre",
         "As orações de sempre, uma conta de cada vez.",
         "O terço como a Igreja reza há séculos: cinco mistérios anunciados e contemplados com Maria, com jaculatórias, oração pelo Santo Padre, pedidos e invocações finais.",
-        listOf("Sinal da Cruz, oferecimento, Creio e jaculatórias iniciais", "Cinco dezenas anunciadas na forma tradicional", "Infinitas Graças, Salve Rainha e oração final do Rosário", "Pai-Nosso, Ave-Maria e Glória pelo Santo Padre", "Pedidos finais e invocações finais"),
+        listOf("Sinal da Cruz, oferecimento, Creio, Pai-Nosso, três Ave-Marias e Glória", "Cinco dezenas anunciadas na forma tradicional", "Infinitas Graças, Salve Rainha e oração final do Rosário", "Pai-Nosso, Ave-Maria e Glória pelo Santo Padre", "Pedidos finais e invocações finais"),
     ),
     CATECHETICAL(
         GuideShelf.ROSARY, "Roteiro catequético", "Para quem está começando",
@@ -69,7 +69,7 @@ enum class PrayerGuide(
     SINGLE_DECADE(
         GuideShelf.ROSARY, "Uma dezena", "Terço curto · 1 mistério",
         "Um mistério contemplado sem pressa, para dias corridos ou para começar.",
-        "Escolha um dos cinco mistérios e reze uma dezena inteira com calma: Sinal da Cruz, oferecimento, contemplação, Pai-Nosso, dez Ave-Marias, Glória, jaculatória de Fátima e Maria Mãe da Graça, encerrando com a Salve Rainha.",
+        "Escolha um dos cinco mistérios e reze uma dezena inteira com calma: Sinal da Cruz, oferecimento, contemplação, Pai-Nosso, dez Ave-Marias, Glória e jaculatória de Fátima, encerrando com a Salve Rainha.",
         listOf("Sinal da Cruz e oferecimento", "Um mistério escolhido para contemplar", "Pai-Nosso, dez Ave-Marias, Glória e Fátima", "Salve Rainha de encerramento"),
         prayerLabel = "Uma dezena",
     ),

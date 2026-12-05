@@ -7,7 +7,6 @@ import com.sertumrosarum.domain.liturgy.LiturgicalDay
 import com.sertumrosarum.domain.lumen.CustomRosarySupplement
 import com.sertumrosarum.domain.treasury.PrayerLanguage
 import com.sertumrosarum.domain.prayer.ChapletContemplations
-import com.sertumrosarum.domain.prayer.DevotionalPrayer
 import com.sertumrosarum.domain.prayer.FixedPrayer
 import com.sertumrosarum.domain.prayer.Mystery
 import com.sertumrosarum.domain.prayer.MysterySet
@@ -58,7 +57,7 @@ internal fun weaveCustomPrayers(base: List<PrayerStep>, supplement: CustomRosary
                 }
             }
             add(step)
-            if (step.phase == PrayerPhase.DECADE && step.reading == DevotionalPrayer.MARY_MOTHER_OF_GRACE) {
+            if (step.phase == PrayerPhase.DECADE && step.prayer == FixedPrayer.FATIMA) {
                 val decadeIndex = step.decadeIndex ?: return@forEachIndexed
                 supplement.decadeFor(decadeIndex % 5)?.additionalPrayers?.forEachIndexed { prayerIndex, prayer ->
                     add(
